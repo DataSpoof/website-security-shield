@@ -1,6 +1,6 @@
 {
   "name": "website-security-shield",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "domain": "cybersecurity",
   "subdomain": "web-application-security",
   "author": "DataSpoof",
@@ -131,6 +131,13 @@
       "MEASURE",
       "MANAGE"
     ],
+    "compliance": [
+      "PCI DSS 4.0",
+      "SOC 2",
+      "ISO/IEC 27001:2022",
+      "GDPR",
+      "HIPAA"
+    ],
     "standards": [
       "PTES",
       "NIST SP 800-115",
@@ -166,6 +173,10 @@
         "title": "A new class of threat targets websites: **autonomous, LLM-driven attack agents** (e.g. open-source frameworks like Decepticon, PentestGPT-style tools, and bespoke agentic scanners). Instead of a human running one tool at a time, an agent loops \u2014 recon \u2192 reason \u2192 act \u2192 adapt \u2014 across your whole surface, generating payload variety on the fly and chaining findings without tiring. This guide is **defensive only**: how these agents behave, how to detect them, and how to blunt them. It does not describe how to build or run one."
       },
       {
+        "file": "references/devsecops-integration.md",
+        "title": "Enterprises don't audit once; they build security into the pipeline so every change is checked automatically. This is how to **shift left** and wire the skill's checks into a secure SDLC. Use it when the context is CI/CD, \"automate this,\" a platform/DevSecOps team, or secure-by-default engineering."
+      },
+      {
         "file": "references/exploitation-methodology.md",
         "title": "For each vulnerability class: **how a tester discovers it, how to confirm it with a minimal safe proof-of-concept, how to assess impact (and escalate within scope), how to fix it, and how to detect it.** This is the depth that separates an advanced authorized test from a scanner run."
       },
@@ -194,8 +205,16 @@
         "title": "Mapping the real attack surface for an authorized engagement. **Passive** techniques (no packets to the target's own infrastructure beyond normal browsing) need no active-testing gate. **Active** enumeration (directed scanning, fuzzing, brute-forcing content) requires the target to be in scope and in-window \u2014 see `pentest-methodology.md`."
       },
       {
+        "file": "references/threat-modeling.md",
+        "title": "Threat modeling finds design flaws **before** code exists, which is where the cheapest and most serious security wins are (OWASP A06 Insecure Design). Use it at design/architecture review, for a new feature or system, or when an enterprise asks \"is this secure by design?\" It complements the find-the-bug work in the rest of the skill."
+      },
+      {
         "file": "references/tooling-and-labs.md",
         "title": "The standard professional toolchain, and where to build and practice these skills **legally**. Use tools only against authorized targets (`pentest-methodology.md`)."
+      },
+      {
+        "file": "references/vulnerability-management.md",
+        "title": "A one-off audit finds bugs; a **program** keeps a portfolio of apps secure over time. This is how an enterprise runs vulnerability management, and how this skill's findings feed into it. Use it when the context is a security team, many applications, auditors, or \"how do we operationalize this?\""
       },
       {
         "file": "references/waf-and-filter-evasion.md",
@@ -224,5 +243,5 @@
       "assets/engagement-scope.template.md"
     ]
   },
-  "generated_at": "2026-12-26T04:23:10Z"
+  "generated_at": "2026-12-26T04:31:56Z"
 }

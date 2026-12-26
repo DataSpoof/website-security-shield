@@ -11,7 +11,7 @@ Defensive auditing of a site the user owns is open. **Active/offensive testing r
 ## Scripts (no dependencies beyond PyYAML for two of them)
 ```bash
 python scripts/site_check.py https://yoursite.example --authorized   # non-intrusive external check (owner-authorized)
-python scripts/code_scan.py path/to/project                          # secret + risky-pattern scan (offline)
+python scripts/code_scan.py path/to/project [--sarif]                # secret + risky-pattern scan (offline); --sarif for CI ingest
 python scripts/pentest_checklist.py --scope web                      # WSTG checklist (offline)
 python scripts/build_index.py            # regenerate index.json (needs PyYAML)
 python scripts/build_navigator_layer.py  # regenerate ATT&CK Navigator layer (needs PyYAML)

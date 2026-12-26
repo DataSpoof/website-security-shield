@@ -13,6 +13,7 @@ This skill maps its coverage to the industry frameworks pentesters, defenders an
 | NIST CSF 2.0 | Governance/defense control functions | `nist-csf.md` |
 | NIST AI RMF 1.0 | AI/LLM risk functions (Govern/Map/Measure/Manage) | `nist-ai-rmf.md` |
 | CWE | Root-cause weakness classes for findings | `owasp.md` |
+| PCI DSS / SOC 2 / ISO 27001 / GDPR / HIPAA | Audit & compliance control coverage | `compliance.md` |
 
 **Visualize it:** `attack-navigator-layer.json` loads directly in the [MITRE ATT&CK Navigator](https://mitre-attack.github.io/attack-navigator/) (Open Existing Layer → upload) to show this skill's technique coverage. Regenerate it with `python scripts/build_navigator_layer.py`.
 

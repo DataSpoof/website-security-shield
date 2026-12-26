@@ -1,6 +1,6 @@
 # Website Security Shield: a Claude skill
 
-![license](https://img.shields.io/badge/license-MIT-blue) ![version](https://img.shields.io/badge/version-1.4.0-green) ![frameworks](https://img.shields.io/badge/mapped%20to-OWASP%20%7C%20ATT%26CK%20%7C%20ATLAS%20%7C%20D3FEND%20%7C%20NIST%20CSF%20%7C%20AI%20RMF%20%7C%20CWE-orange) ![validate](https://github.com/DataSpoof/website-security-shield/actions/workflows/validate.yml/badge.svg)
+![license](https://img.shields.io/badge/license-MIT-blue) ![version](https://img.shields.io/badge/version-1.5.0-green) ![frameworks](https://img.shields.io/badge/mapped%20to-OWASP%20%7C%20ATT%26CK%20%7C%20ATLAS%20%7C%20D3FEND%20%7C%20NIST%20CSF%20%7C%20AI%20RMF%20%7C%20CWE-orange) ![validate](https://github.com/DataSpoof/website-security-shield/actions/workflows/validate.yml/badge.svg)
 
 **Protect any website from getting hacked — and run authorized penetration tests.** This skill makes Claude a website-security assistant for two audiences: owners who want to defend their site in plain language, and authorized pentesters / bug-bounty hunters who want advanced offensive methodology with the fix and detection for every technique.
 
@@ -19,6 +19,10 @@ It's built on OWASP Top 10:2025, the OWASP API Security Top 10, the OWASP Web Se
 | "We're adding an AI chatbot. What are the risks?" | Prompt injection (direct and indirect), agent/tool abuse, RAG poisoning, cross-tenant leaks, output exfiltration, cost abuse |
 | "Could an automated/AI bot be attacking my site?" | Detecting & defending against **autonomous AI attack agents**: behavioral signatures, rate/cost limits, bot management, deception/canaries, C2 detection |
 | "Give me a full security plan" | P0/P1 hardening checklist covering identity, authorization, AppSec, APIs, secrets, cloud, detection and backups, with exact config values |
+| "Secure-by-design review of this feature" | STRIDE / data-flow threat modeling with trust boundaries and abuse-case tests |
+| "How do we run this as a program?" | Vulnerability-management lifecycle: triage, severity SLAs, risk acceptance, KPIs, portfolio scale |
+| "Wire security into our CI/CD" | DevSecOps: pre-commit, security gates, SAST/DAST/SCA/IaC, policy-as-code; `code_scan.py --sarif` into GitHub code scanning |
+| "Map this to PCI DSS / SOC 2 / ISO 27001 / GDPR / HIPAA" | Compliance mapping of findings to audit controls |
 | "Pentest this / how would an attacker find and exploit vulns here?" (authorized) | Full WSTG-mapped methodology: recon → discovery → validation with safe PoC → chaining → report — **after** a signed scope file is in place |
 
 Every report has the same parts: **bottom line**, **fix first** (Critical → Low), **attack chains**, **what's already good**, **what wasn't checked**, **how to verify each fix**, and **ongoing habits**.
@@ -112,6 +116,7 @@ Every capability is mapped to the standards security teams already use, so a fin
 | **NIST CSF 2.0** | Govern · Identify · Protect · Detect · Respond · Recover — [`mappings/nist-csf.md`](plugins/website-security-shield/skills/website-security-shield/mappings/nist-csf.md) |
 | **NIST AI RMF 1.0** | Govern · Map · Measure · Manage (AI features) — [`mappings/nist-ai-rmf.md`](plugins/website-security-shield/skills/website-security-shield/mappings/nist-ai-rmf.md) |
 | **CWE** | 20 root-cause weakness classes |
+| **Compliance** | PCI DSS 4.0 · SOC 2 · ISO/IEC 27001:2022 · GDPR · HIPAA — [`mappings/compliance.md`](plugins/website-security-shield/skills/website-security-shield/mappings/compliance.md) |
 
 The skill folder is self-describing: [`index.json`](plugins/website-security-shield/skills/website-security-shield/index.json) catalogs its reference modules, scripts and mappings, and CI ([`validate.yml`](.github/workflows/validate.yml)) keeps frontmatter, mappings and index in sync on every push. See [`ATTACK_COVERAGE.md`](ATTACK_COVERAGE.md) for an honest coverage summary (and what's deliberately out of scope).
 

@@ -29,7 +29,7 @@ tags:
   - api-security
   - llm-security
   - defensive-security
-version: 1.4.0
+version: 1.5.0
 author: DataSpoof
 license: MIT
 authorization: >-
@@ -70,6 +70,7 @@ frameworks:
     - "User Behavior Analysis"
     - "Input Validation"
   nist_ai_rmf: [GOVERN, MAP, MEASURE, MANAGE]
+  compliance: ["PCI DSS 4.0", "SOC 2", "ISO/IEC 27001:2022", GDPR, HIPAA]
   standards: [PTES, "NIST SP 800-115", "CISA KEV", "Verizon DBIR 2026", "OWASP ASVS"]
 ---
 
@@ -116,6 +117,10 @@ What the site handles decides what matters. A static brochure site mostly needs 
 | Worried about automated/AI-driven attacks, bots, or being targeted by an autonomous scanner | **Agent-defense** | `references/defending-against-ai-attack-agents.md` |
 | "Give me a full plan" or "make my site secure" | **Hardening plan** | `references/hardening-checklist.md` |
 | "How would someone attack this?" or threat modelling | **Attack-surface map** | `references/attack-surface-catalog.md` |
+| Secure-by-design review of a new feature/system (STRIDE, data-flow, trust boundaries) | **Threat model** | `references/threat-modeling.md` |
+| Enterprise program: triage, SLAs, risk acceptance, metrics, portfolio, re-test cadence | **Vuln management** | `references/vulnerability-management.md` |
+| CI/CD, "automate this", shift-left, security gates in the pipeline | **DevSecOps** | `references/devsecops-integration.md` |
+| Compliance / audit (PCI DSS, SOC 2, ISO 27001, GDPR, HIPAA) | **Compliance mapping** | `mappings/compliance.md` |
 | **Authorized penetration test / bug bounty**: "pentest this", "find and exploit vulns", "how would an attacker break in and how do I prove it?" | **Pentest** (requires the authorization gate below) | `references/pentest-methodology.md` |
 
 Modes combine. A typical full review is: external check → code scan → manual code audit of risky areas → infrastructure → prioritized plan. A pentest is: authorization gate → recon → discovery → validation with safe PoC → chaining → report with remediation + detection.
@@ -154,7 +159,8 @@ It checks the HTTPS redirect, certificate expiry, old TLS versions, security hea
 
 ```bash
 python scripts/code_scan.py path/to/project
-python scripts/code_scan.py path/to/project --json
+python scripts/code_scan.py path/to/project --json     # machine-readable
+python scripts/code_scan.py path/to/project --sarif    # SARIF 2.1.0 for GitHub code scanning / DefectDojo / Jira
 ```
 
 It flags hard-coded secrets (redacted) and risky patterns: SQL built from strings, shell execution, `eval`, unsafe deserialization, disabled TLS verification, wildcard CORS, debug mode, `innerHTML`, weak hashing, and JWT verification turned off. **These are leads, not verdicts.** Open each flagged line, check whether untrusted input actually reaches it, and drop false positives before reporting. Then do the manual review in `references/code-audit-guide.md`, because the most serious bug classes can't be found with grep: broken access control (IDOR/BOLA), missing role checks, mass assignment, business-logic abuse and race conditions.
@@ -245,6 +251,13 @@ Read only what the current mode needs:
 - `references/ai-llm-security.md`: prompt injection, RAG and agent threats, tool permissions, data leakage, multi-tenant isolation.
 - `references/defending-against-ai-attack-agents.md`: detecting and defending against autonomous, LLM-driven attack agents (behavioral signatures, rate/cost limits, bot management, deception/canaries, C2 detection). Use when the owner is worried about automated or AI-driven attacks.
 - `references/incident-response.md`: what to do when the site is (or might be) hacked.
+
+**Enterprise program & secure design:**
+
+- `references/threat-modeling.md`: STRIDE / data-flow threat modeling for secure-by-design review.
+- `references/vulnerability-management.md`: lifecycle, severity SLAs, risk acceptance, KPIs, portfolio scale, re-test cadence.
+- `references/devsecops-integration.md`: shift-left — pre-commit, CI security gates, SAST/DAST/SCA/IaC, policy-as-code.
+- `mappings/compliance.md`: map findings to PCI DSS 4.0, SOC 2, ISO 27001, GDPR, HIPAA.
 
 **Advanced — authorized penetration testing** (read only in Pentest mode, after the authorization gate):
 

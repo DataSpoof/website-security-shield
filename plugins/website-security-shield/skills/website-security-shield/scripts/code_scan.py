@@ -10,7 +10,7 @@ input really reaches it. Secrets are redacted in the output.
 Standard library only. Python 3.8+.
 
 Usage:
-  python code_scan.py <path> [--json] [--max-findings 400]
+  python code_scan.py <path> [--json] [--sarif] [--max-findings 400]
 """
 import argparse
 import json
@@ -197,10 +197,58 @@ def project_checks(root, findings):
                                  "advice": "pull_request_target + checkout can run untrusted fork code with secrets. Review carefully."})
 
 
+_SARIF_LEVEL = {"CRITICAL": "error", "HIGH": "error", "MEDIUM": "warning", "LOW": "note"}
+
+
+def to_sarif(findings, root):
+    """Build a SARIF 2.1.0 log. Messages carry category+advice, never the raw secret."""
+    rules, rule_index = [], {}
+    for f in findings:
+        rid = f["rule"]
+        if rid not in rule_index:
+            rule_index[rid] = len(rules)
+            rules.append({
+                "id": rid,
+                "name": rid.replace("-", "_"),
+                "shortDescription": {"text": f["category"]},
+                "fullDescription": {"text": f["advice"]},
+                "defaultConfiguration": {"level": _SARIF_LEVEL.get(f["severity"], "warning")},
+            })
+    results = []
+    for f in findings:
+        uri = f["file"].replace("\\", "/")
+        loc = {"physicalLocation": {"artifactLocation": {"uri": uri}}}
+        if f.get("line"):
+            loc["physicalLocation"]["region"] = {"startLine": int(f["line"])}
+        note = f" ({f['note']})" if f.get("note") else ""
+        results.append({
+            "ruleId": f["rule"],
+            "ruleIndex": rule_index[f["rule"]],
+            "level": _SARIF_LEVEL.get(f["severity"], "warning"),
+            "message": {"text": f"{f['category']}: {f['advice']}{note}"},
+            "locations": [loc],
+            "properties": {"severity": f["severity"], "category": f["category"]},
+        })
+    return {
+        "version": "2.1.0",
+        "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+        "runs": [{
+            "tool": {"driver": {
+                "name": "website-security-shield code_scan",
+                "informationUri": "https://github.com/DataSpoof/website-security-shield",
+                "rules": rules,
+            }},
+            "results": results,
+        }],
+    }
+
+
 def main():
     ap = argparse.ArgumentParser(description="Heuristic secret & risky-pattern scan for website source code.")
     ap.add_argument("path")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--sarif", action="store_true",
+                    help="Emit SARIF 2.1.0 for GitHub code scanning / DefectDojo / other tools.")
     ap.add_argument("--max-findings", type=int, default=400)
     a = ap.parse_args()
     try:
@@ -237,6 +285,10 @@ def main():
     total = len(findings)
     shown = findings[: a.max_findings]
     counts = {s: sum(1 for f in findings if f["severity"] == s) for s in SEV_ORDER}
+
+    if a.sarif:
+        print(json.dumps(to_sarif(shown, root), indent=2, ensure_ascii=False))
+        return
 
     if a.json:
         print(json.dumps({"root": root, "files_scanned": files, "total_findings": total, "summary": counts,
