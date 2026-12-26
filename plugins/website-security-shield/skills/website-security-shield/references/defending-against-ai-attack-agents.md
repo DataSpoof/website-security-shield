@@ -1,0 +1,59 @@
+# Defending Against Autonomous AI Attack Agents
+
+A new class of threat targets websites: **autonomous, LLM-driven attack agents** (e.g. open-source frameworks like Decepticon, PentestGPT-style tools, and bespoke agentic scanners). Instead of a human running one tool at a time, an agent loops — recon → reason → act → adapt — across your whole surface, generating payload variety on the fly and chaining findings without tiring. This guide is **defensive only**: how these agents behave, how to detect them, and how to blunt them. It does not describe how to build or run one.
+
+Why it matters now: the Verizon-era trend of faster, AI-accelerated attacks means the window between a weakness appearing and being probed is shrinking from weeks to minutes. Defenses that assume a slow human attacker no longer hold. Frameworks: MITRE **ATLAS** (adversarial AI), OWASP **Automated Threats** (OAT) and **API Security Top 10** (API4 resource consumption, API6 sensitive business flows), MITRE ATT&CK **T1595** (active scanning), **T1190**.
+
+## How an agentic attack looks from the defender's side
+
+Think of it as a very fast, very broad, slightly weird human:
+
+- **Breadth + speed together.** It enumerates subdomains, endpoints, parameters and APIs across the whole app in a short window — far more coverage per minute than a human, but more structured than a dumb scanner.
+- **LLM-driven payload variety.** Rather than a fixed wordlist, it mutates inputs (encodings, phrasings, context-aware injections) based on each response. Signature-only WAFs see many near-miss variants.
+- **Tool-chaining and adaptation.** A 404 or an error changes its next request. It pivots: recon → an interesting endpoint → auth probing → object-ID walking → a business-logic attempt, all in one session.
+- **Reasoning pauses.** Bursts of requests separated by short, regular "thinking" gaps (the model deliberating) — a rhythm unlike both humans and classic scanners.
+- **Agent-ish fingerprints.** Headless/automation user-agents, missing or inconsistent browser headers, no JS execution or asset loading, datacenter/cloud egress IPs, and (if it drives a real browser) automation flags.
+- **Goal-seeking on sensitive flows.** It makes a beeline for login, password reset, checkout, refund, admin and API endpoints — OWASP API6 "sensitive business flows."
+- **C2 beaconing (post-exploitation).** If an agent lands code, its implant calls out on a regular cadence to a command-and-control host — a strong, detectable signal (ATT&CK T1071/T1571).
+
+## Detection signals (what to alert on)
+
+Most of these you can already emit from the controls in `hardening-checklist.md` §Detection and the per-finding detection notes in `exploitation-methodology.md`. Tuned for agents:
+
+- **Velocity + breadth:** many distinct paths/parameters from one source (or one session/token) in a short window; a single client touching recon, auth and business endpoints in minutes.
+- **Payload-variety spikes:** many 4xx/validation rejections with small mutations of the same parameter; WAF "near-miss" clusters.
+- **Rhythm:** request bursts with regular sub-second-to-few-second gaps (model latency), unlike human jitter or a flat scanner rate.
+- **Client anomalies:** automation/headless user-agents, header sets that don't match a real browser, no static-asset or JS fetches, requests that never load the page's resources.
+- **Auth pressure:** credential-stuffing/spraying patterns, reset-flow probing, MFA-endpoint hammering (see `auth-session-testing.md`).
+- **Sensitive-flow focus:** disproportionate traffic to login/reset/checkout/refund/admin/API vs. normal users.
+- **Cost/resource blow-ups:** expensive queries, deep GraphQL, bulk operations, and — for your own AI features — token/inference spikes (OWASP API4; LLM "denial of wallet").
+- **Egress/C2 after the fact:** outbound beaconing from app servers, unusual destinations, regular-interval callbacks (your strongest "already compromised" signal).
+- **Honeytoken hits:** any touch of a planted canary (below) is near-zero-false-positive.
+
+Correlate, don't rely on one signal: *headless UA + breadth + reasoning-rhythm + sensitive-flow focus* together is a far stronger agent indicator than any one alone.
+
+## Defenses (layered)
+
+- **Rate, cost and concurrency limits** per IP, session, token and account — on login, signup, reset, OTP, search, checkout, API and any expensive/AI endpoint. Agents rely on volume; metering hurts them most. (`hardening-checklist.md` P0 API; `infrastructure-and-cloud.md` §DDoS & bots.)
+- **Bot / automation management** at the edge (Cloudflare, AWS WAF Bot Control, etc.): behavioral + fingerprint detection, not just user-agent strings. Challenge on abuse signals.
+- **Behavioral WAF rules, not only signatures.** Since payloads mutate, add anomaly/scoring rules (request-rate, parameter-entropy, path-breadth) alongside OWASP Core Rule Set. Treat a WAF as a speed bump; the real fix is still parameterized queries, output encoding, allow-list validation and server-side authorization (`waf-and-filter-evasion.md`).
+- **Strong server-side authorization everywhere** (BOLA/BFLA). An agent walking object IDs is defeated by per-request ownership checks, not by hiding endpoints (`exploitation-methodology.md` §7).
+- **Deception / canaries.** Honeytokens (fake API keys, decoy admin paths, trap form fields), canary documents, and tar-pit endpoints. Agents explore broadly and trip these; a canary hit is a high-confidence alert and a tripwire humans rarely touch. (This is the "defensive deception" idea an offense-plus-defense project pairs together.)
+- **Egress filtering + C2 detection.** Restrict outbound from app/servers, alert on beaconing and unknown destinations, enforce IMDSv2 so an SSRF-landing agent can't reach cloud creds (`infrastructure-and-cloud.md`; `exploitation-methodology.md` §SSRF).
+- **Protect your own AI features.** If your site has an LLM/agent, everything in `ai-llm-security.md` applies double: tools act with the end user's permissions, human confirmation on side effects, token/cost caps, and a kill switch — so an attacker can't turn *your* agent into their tool.
+- **Tested detection + response.** Central logs, alerts someone actually receives, and an incident plan (`incident-response.md`). Speed of detection is the whole game against something that moves this fast.
+
+## Turning the tables: use agents on your own side (authorized)
+
+The same autonomy helps defenders. Within your authorized-testing scope (`pentest-methodology.md` + a signed `assets/engagement-scope.template.md`), you can run agentic scanning against **your own** staging to find what an attacker's agent would find first — then feed the results into the fixes and detections above. Keep it scoped, rate-limited, off production, and benign-PoC, exactly like any other active test. This is defense-by-rehearsal, not building an attack tool.
+
+## Quick checklist
+- [ ] Rate/cost/concurrency limits on all sensitive and expensive endpoints
+- [ ] Edge bot management with behavioral detection (not UA-only)
+- [ ] Behavioral/anomaly WAF rules in addition to signatures
+- [ ] Server-side authorization on every object and function (BOLA/BFLA)
+- [ ] Honeytokens, decoy endpoints and canary alerts deployed
+- [ ] Egress filtering + C2/beacon alerting; IMDSv2 enforced
+- [ ] Your own AI features hardened per `ai-llm-security.md`
+- [ ] Correlated detection (velocity + client-anomaly + rhythm + sensitive-flow) wired to a real alert
+- [ ] Incident plan tested for a fast, broad, automated intrusion

@@ -29,7 +29,7 @@ tags:
   - api-security
   - llm-security
   - defensive-security
-version: 1.3.0
+version: 1.4.0
 author: DataSpoof
 license: MIT
 authorization: >-
@@ -113,6 +113,7 @@ What the site handles decides what matters. A static brochure site mostly needs 
 | We have source code | **Code audit** | `scripts/code_scan.py`, then `references/code-audit-guide.md` |
 | Hosting, cloud, containers, CI/CD, DNS, CDN | **Infrastructure review** | `references/infrastructure-and-cloud.md` |
 | Site has AI, LLM, RAG or agent features | **AI security review** | `references/ai-llm-security.md` |
+| Worried about automated/AI-driven attacks, bots, or being targeted by an autonomous scanner | **Agent-defense** | `references/defending-against-ai-attack-agents.md` |
 | "Give me a full plan" or "make my site secure" | **Hardening plan** | `references/hardening-checklist.md` |
 | "How would someone attack this?" or threat modelling | **Attack-surface map** | `references/attack-surface-catalog.md` |
 | **Authorized penetration test / bug bounty**: "pentest this", "find and exploit vulns", "how would an attacker break in and how do I prove it?" | **Pentest** (requires the authorization gate below) | `references/pentest-methodology.md` |
@@ -242,6 +243,7 @@ Read only what the current mode needs:
 - `references/owner-quick-wins.md`: a plain-language checklist for non-technical owners and CMS or site-builder sites (WordPress specifics included).
 - `references/infrastructure-and-cloud.md`: DNS, CDN/cache, proxies, cloud IAM, containers, Kubernetes, CI/CD, supply chain, DDoS and bots.
 - `references/ai-llm-security.md`: prompt injection, RAG and agent threats, tool permissions, data leakage, multi-tenant isolation.
+- `references/defending-against-ai-attack-agents.md`: detecting and defending against autonomous, LLM-driven attack agents (behavioral signatures, rate/cost limits, bot management, deception/canaries, C2 detection). Use when the owner is worried about automated or AI-driven attacks.
 - `references/incident-response.md`: what to do when the site is (or might be) hacked.
 
 **Advanced — authorized penetration testing** (read only in Pentest mode, after the authorization gate):

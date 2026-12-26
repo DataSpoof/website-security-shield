@@ -1,6 +1,6 @@
 {
   "name": "website-security-shield",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "domain": "cybersecurity",
   "subdomain": "web-application-security",
   "author": "DataSpoof",
@@ -162,6 +162,10 @@
         "title": "How to review a website's source code for the bug classes attackers exploit. Run `scripts/code_scan.py` first for quick leads, then use this guide for the manual review. The scan can't find the most damaging bugs, which are authorization and business logic, so the manual part matters most."
       },
       {
+        "file": "references/defending-against-ai-attack-agents.md",
+        "title": "A new class of threat targets websites: **autonomous, LLM-driven attack agents** (e.g. open-source frameworks like Decepticon, PentestGPT-style tools, and bespoke agentic scanners). Instead of a human running one tool at a time, an agent loops \u2014 recon \u2192 reason \u2192 act \u2192 adapt \u2014 across your whole surface, generating payload variety on the fly and chaining findings without tiring. This guide is **defensive only**: how these agents behave, how to detect them, and how to blunt them. It does not describe how to build or run one."
+      },
+      {
         "file": "references/exploitation-methodology.md",
         "title": "For each vulnerability class: **how a tester discovers it, how to confirm it with a minimal safe proof-of-concept, how to assess impact (and escalate within scope), how to fix it, and how to detect it.** This is the depth that separates an advanced authorized test from a scanner run."
       },
@@ -220,5 +224,5 @@
       "assets/engagement-scope.template.md"
     ]
   },
-  "generated_at": "2026-09-28T03:06:27Z"
+  "generated_at": "2026-12-26T04:23:10Z"
 }
