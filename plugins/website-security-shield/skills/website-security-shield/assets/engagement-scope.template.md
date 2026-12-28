@@ -30,11 +30,13 @@ List exact hosts, domains, IP ranges, apps, and API base paths. Anything not lis
 - Social engineering of staff/customers: **allowed / not allowed** (default: not allowed)
 - Physical access: **allowed / not allowed** (default: not allowed)
 
-## 5. Testing window & rate limits
+## 5. Testing window, rate limits & environment
 - **Start:** ______  **End:** ______  (testing outside this window is unauthorized)
 - Permitted hours (to avoid business impact):
-- Max request rate / concurrency:
+- Max request rate / concurrency: _(the tester rate-limits their tooling to this, not just agrees to it)_
 - Change freeze / maintenance windows to avoid:
+- **Target environment:** production / staging / mirror / dedicated test tenant _(prefer non-production; production only for what can't be reproduced off-prod, named per host)_
+- **Tester tooling isolation:** scanners/exploit tooling run from a dedicated VM/container, not a daily-use machine: yes / no
 
 ## 6. Rules of engagement (impact limits)
 - **No denial of service / load testing** unless explicitly authorized here: ______
@@ -46,6 +48,8 @@ List exact hosts, domains, IP ranges, apps, and API base paths. Anything not lis
 
 ## 7. Handling of findings & data
 - Where evidence/screenshots are stored, and how they're encrypted:
+- **Evidence pack:** every finding ships with a reproducible, redacted artifact (request/response, payload, timestamp, test account/IP) named by finding ID — see `../references/pentest-methodology.md` § Evidence pack.
+- **Activity log:** a timestamped log of all active actions is kept throughout — use `engagement-activity-log.template.md`. It is the record that proves testing stayed in scope and in-window.
 - Deliverable format and deadline:
 - Retest included: yes / no
 - Data destruction after the engagement: date/method

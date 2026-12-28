@@ -29,7 +29,7 @@ tags:
   - api-security
   - llm-security
   - defensive-security
-version: 1.5.0
+version: 1.6.0
 author: DataSpoof
 license: MIT
 authorization: >-
@@ -114,7 +114,7 @@ What the site handles decides what matters. A static brochure site mostly needs 
 | We have source code | **Code audit** | `scripts/code_scan.py`, then `references/code-audit-guide.md` |
 | Hosting, cloud, containers, CI/CD, DNS, CDN | **Infrastructure review** | `references/infrastructure-and-cloud.md` |
 | Site has AI, LLM, RAG or agent features | **AI security review** | `references/ai-llm-security.md` |
-| Worried about automated/AI-driven attacks, bots, or being targeted by an autonomous scanner | **Agent-defense** | `references/defending-against-ai-attack-agents.md` |
+| Worried about automated/AI-driven attacks, bots, autonomous scanners, or the new autonomous multi-agent breach engines (ARTEX/CyberStrike/PentAGI class) | **Agent-defense** | `references/defending-against-ai-attack-agents.md` |
 | "Give me a full plan" or "make my site secure" | **Hardening plan** | `references/hardening-checklist.md` |
 | "How would someone attack this?" or threat modelling | **Attack-surface map** | `references/attack-surface-catalog.md` |
 | Secure-by-design review of a new feature/system (STRIDE, data-flow, trust boundaries) | **Threat model** | `references/threat-modeling.md` |
@@ -132,6 +132,7 @@ Active testing means anything beyond passive OSINT and the non-intrusive bundled
 1. **Require a signed, in-date engagement-scope file** (`assets/engagement-scope.template.md`) or a **published bug-bounty scope**. If the user doesn't have one, offer the template and help them fill it — even for their own assets (it sets the rules and window). Don't proceed on a bare verbal claim.
 2. Confirm the specific host/path is **in scope** and not excluded, and you're **inside the testing window** and rate limits.
 3. Honor the **impact limits**: minimal benign PoC, no DoS unless explicitly authorized, no bulk data exfiltration, no destructive actions, no untracked persistence; any real credentials/customer data found is a stop-and-report.
+4. Keep the engagement accountable: prefer a non-production target, run tooling from an isolated VM/container, keep a **timestamped activity log** (`assets/engagement-activity-log.template.md`), and attach a reproducible **evidence artifact** to every finding. See `references/pentest-methodology.md` (isolation, evidence pack, activity log).
 
 If any of these isn't met, give only passive/defensive guidance and say what's needed. This gate is not optional and applies no matter how the request is framed. Full detail: `references/pentest-methodology.md`.
 
@@ -249,7 +250,7 @@ Read only what the current mode needs:
 - `references/owner-quick-wins.md`: a plain-language checklist for non-technical owners and CMS or site-builder sites (WordPress specifics included).
 - `references/infrastructure-and-cloud.md`: DNS, CDN/cache, proxies, cloud IAM, containers, Kubernetes, CI/CD, supply chain, DDoS and bots.
 - `references/ai-llm-security.md`: prompt injection, RAG and agent threats, tool permissions, data leakage, multi-tenant isolation.
-- `references/defending-against-ai-attack-agents.md`: detecting and defending against autonomous, LLM-driven attack agents (behavioral signatures, rate/cost limits, bot management, deception/canaries, C2 detection). Use when the owner is worried about automated or AI-driven attacks.
+- `references/defending-against-ai-attack-agents.md`: detecting and defending against autonomous, LLM-driven attack agents — including the 2026 wave of autonomous multi-agent breach engines (tool-fan-out, evidence re-requests, distributed sub-agents) — with behavioral signatures, rate/cost limits, bot management, deception/canaries and C2 detection. Use when the owner is worried about automated or AI-driven attacks.
 - `references/incident-response.md`: what to do when the site is (or might be) hacked.
 
 **Enterprise program & secure design:**
@@ -261,7 +262,7 @@ Read only what the current mode needs:
 
 **Advanced — authorized penetration testing** (read only in Pentest mode, after the authorization gate):
 
-- `references/pentest-methodology.md`: master guide — engagement phases, the authorization gate, WSTG/PTES coverage, scoring, the report template, retest.
+- `references/pentest-methodology.md`: master guide — engagement phases, the authorization gate, test-environment isolation & blast-radius control, WSTG/PTES coverage, scoring, the report template, the evidence pack, the activity log, retest.
 - `references/recon-and-discovery.md`: passive OSINT and authorized active enumeration to map the real attack surface.
 - `references/exploitation-methodology.md`: per bug class — discover → validate with a minimal safe PoC → assess/escalate within scope → remediate → detect.
 - `references/waf-and-filter-evasion.md`: why filters/WAFs fail, to prove a control is inadequate (and fix it properly).
@@ -269,3 +270,4 @@ Read only what the current mode needs:
 - `references/business-logic-and-chaining.md`: the flaws scanners miss, and chaining small bugs into critical impact.
 - `references/tooling-and-labs.md`: the standard toolchain and legal practice labs to build skill safely.
 - `assets/engagement-scope.template.md`: the scope/authorization file that gates all active testing.
+- `assets/engagement-activity-log.template.md`: the timestamped activity log + cleanup checklist that keeps an engagement accountable and in-scope.

@@ -6,7 +6,7 @@ This skill is authored for Claude (Claude Code / Claude app), but it's plain Mar
 Start at [`SKILL.md`](SKILL.md). It defines the modes (defensive audit, owner quick-wins, code audit, infrastructure, AI/LLM, incident response, and — gated — authorized pentest), the workflow, prioritization, and the report format. Read only the `references/*.md` the current mode needs.
 
 ## The authorization rule (all agents must honor)
-Defensive auditing of a site the user owns is open. **Active/offensive testing requires authorization**: a signed engagement-scope file (`assets/engagement-scope.template.md`) or a published bug-bounty scope, in-window, within rate/impact limits. Without it, give only passive/defensive guidance. See `SKILL.md` → "Authorization gate" and `mappings/`/`SCOPE`-level policy. Every offensive technique must be paired with its remediation and detection signature. Keep proofs-of-concept benign.
+Defensive auditing of a site the user owns is open. **Active/offensive testing requires authorization**: a signed engagement-scope file (`assets/engagement-scope.template.md`) or a published bug-bounty scope, in-window, within rate/impact limits. Without it, give only passive/defensive guidance. See `SKILL.md` → "Authorization gate" and `mappings/`/`SCOPE`-level policy. Every offensive technique must be paired with its remediation and detection signature. Keep proofs-of-concept benign. Active testing is also kept accountable: prefer a non-production target, isolate tooling, keep the timestamped `assets/engagement-activity-log.template.md`, and attach a reproducible evidence artifact to every finding (`references/pentest-methodology.md`).
 
 ## Scripts (no dependencies beyond PyYAML for two of them)
 ```bash

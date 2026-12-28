@@ -4,6 +4,18 @@ A new class of threat targets websites: **autonomous, LLM-driven attack agents**
 
 Why it matters now: the Verizon-era trend of faster, AI-accelerated attacks means the window between a weakness appearing and being probed is shrinking from weeks to minutes. Defenses that assume a slow human attacker no longer hold. Frameworks: MITRE **ATLAS** (adversarial AI), OWASP **Automated Threats** (OAT) and **API Security Top 10** (API4 resource consumption, API6 sensitive business flows), MITRE ATT&CK **T1595** (active scanning), **T1190**.
 
+## The 2026 wave: autonomous multi-agent breach engines
+
+In 2026 a more capable class went mainstream as open-source: **autonomous multi-agent breach engines** — ARTEX, CyberStrike, PentAGI and their many forks. (Several drew explicit FBI/CISA warnings, and at least one was pulled by its author after rampant abuse.) You don't need to run one to defend against one; you need to know how they change the threat so your detection keeps up. What's new versus a single scripted agent:
+
+- **Division of labor across specialized sub-agents.** A "recon" agent, an "exploit" agent, an "auth" agent and a "report" agent run in parallel and hand findings to each other. The surface gets covered faster and more broadly than one loop could, and the phases blur — enumeration and exploitation overlap instead of running in sequence.
+- **Massive tool orchestration (often via MCP).** These frameworks wrap *hundreds* of existing tools (nmap, sqlmap, ffuf, nuclei, metasploit, …) behind a model that picks and sequences them. From the wire it looks like many different tools firing in a coordinated burst from one controller — a tool-fan-out signature.
+- **Evidence collection built in.** Their selling point is "proof for every finding," so they **re-request to capture reproducible evidence** — a probe that succeeds is immediately repeated to record the request/response as an artifact. Paired or near-duplicate requests around each hit are a tell.
+- **Sub-hours recon→exploit→report.** They run in a sandbox with no fear of crashing their own box, so they probe aggressively and complete a full chain in minutes to a few hours, any time of day.
+- **Distribution.** More advanced setups spread sub-agents across several egress IPs or sessions, so per-IP velocity looks tame while the *aggregate* against your app is a flood. Correlate by target and behavior, not just by source IP.
+
+Everything in the rest of this guide still applies — these engines are the agentic threat at a larger scale, so the detection and defenses below are exactly what blunts them. The additions to emphasize for this class are in the next two sections.
+
 ## How an agentic attack looks from the defender's side
 
 Think of it as a very fast, very broad, slightly weird human:
@@ -29,6 +41,9 @@ Most of these you can already emit from the controls in `hardening-checklist.md`
 - **Cost/resource blow-ups:** expensive queries, deep GraphQL, bulk operations, and — for your own AI features — token/inference spikes (OWASP API4; LLM "denial of wallet").
 - **Egress/C2 after the fact:** outbound beaconing from app servers, unusual destinations, regular-interval callbacks (your strongest "already compromised" signal).
 - **Honeytoken hits:** any touch of a planted canary (below) is near-zero-false-positive.
+- **Tool-fan-out (breach engines):** many *different* tool fingerprints (scanner UAs, nuclei/sqlmap/ffuf signatures) arriving in one coordinated window — one controller driving a toolbox, not one tool.
+- **Evidence re-requests (breach engines):** a successful probe immediately repeated with the same parameters — the agent capturing proof. Near-duplicate request pairs clustered on hits.
+- **Aggregate-not-per-IP (distributed breach engines):** low per-IP rates that sum to a flood against one app/endpoint set. Alert on per-target and per-behavior aggregates, not only per-source.
 
 Correlate, don't rely on one signal: *headless UA + breadth + reasoning-rhythm + sensitive-flow focus* together is a far stronger agent indicator than any one alone.
 
@@ -56,4 +71,6 @@ The same autonomy helps defenders. Within your authorized-testing scope (`pentes
 - [ ] Egress filtering + C2/beacon alerting; IMDSv2 enforced
 - [ ] Your own AI features hardened per `ai-llm-security.md`
 - [ ] Correlated detection (velocity + client-anomaly + rhythm + sensitive-flow) wired to a real alert
+- [ ] Aggregate (per-target, per-behavior) detection, not source-IP-only — defeats distributed breach engines
+- [ ] Alert on tool-fan-out and evidence re-request clusters (multi-agent breach-engine signatures)
 - [ ] Incident plan tested for a fast, broad, automated intrusion

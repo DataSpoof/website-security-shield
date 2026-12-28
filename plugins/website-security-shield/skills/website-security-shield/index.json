@@ -1,6 +1,6 @@
 {
   "name": "website-security-shield",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "domain": "cybersecurity",
   "subdomain": "web-application-security",
   "author": "DataSpoof",
@@ -240,8 +240,9 @@
       }
     ],
     "assets": [
+      "assets/engagement-activity-log.template.md",
       "assets/engagement-scope.template.md"
     ]
   },
-  "generated_at": "2026-12-26T04:31:56Z"
+  "generated_at": "2026-12-28T12:36:55Z"
 }

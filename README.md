@@ -1,6 +1,6 @@
 # Website Security Shield: a Claude skill
 
-![license](https://img.shields.io/badge/license-MIT-blue) ![version](https://img.shields.io/badge/version-1.5.0-green) ![frameworks](https://img.shields.io/badge/mapped%20to-OWASP%20%7C%20ATT%26CK%20%7C%20ATLAS%20%7C%20D3FEND%20%7C%20NIST%20CSF%20%7C%20AI%20RMF%20%7C%20CWE-orange) ![validate](https://github.com/DataSpoof/website-security-shield/actions/workflows/validate.yml/badge.svg)
+![license](https://img.shields.io/badge/license-MIT-blue) ![version](https://img.shields.io/badge/version-1.6.0-green) ![frameworks](https://img.shields.io/badge/mapped%20to-OWASP%20%7C%20ATT%26CK%20%7C%20ATLAS%20%7C%20D3FEND%20%7C%20NIST%20CSF%20%7C%20AI%20RMF%20%7C%20CWE-orange) ![validate](https://github.com/DataSpoof/website-security-shield/actions/workflows/validate.yml/badge.svg)
 
 **Protect any website from getting hacked — and run authorized penetration tests.** This skill makes Claude a website-security assistant for two audiences: owners who want to defend their site in plain language, and authorized pentesters / bug-bounty hunters who want advanced offensive methodology with the fix and detection for every technique.
 
@@ -17,7 +17,7 @@ It's built on OWASP Top 10:2025, the OWASP API Security Top 10, the OWASP Web Se
 | "I'm not technical, how do I stop my WordPress site getting hacked?" | A plain-language, step-by-step checklist with where-to-click instructions (also covers Shopify, Wix, Squarespace and Webflow) |
 | "Help! My site redirects to a spam site" | Incident response in the right order: contain, preserve evidence, change passwords (email first), find the way in, clean up, get the Google warning removed, legal duties |
 | "We're adding an AI chatbot. What are the risks?" | Prompt injection (direct and indirect), agent/tool abuse, RAG poisoning, cross-tenant leaks, output exfiltration, cost abuse |
-| "Could an automated/AI bot be attacking my site?" | Detecting & defending against **autonomous AI attack agents**: behavioral signatures, rate/cost limits, bot management, deception/canaries, C2 detection |
+| "Could an automated/AI bot be attacking my site?" | Detecting & defending against **autonomous AI attack agents** — including the 2026 wave of multi-agent breach engines (ARTEX/CyberStrike/PentAGI class): behavioral signatures, tool-fan-out and evidence-re-request detection, rate/cost limits, bot management, deception/canaries, C2 detection |
 | "Give me a full security plan" | P0/P1 hardening checklist covering identity, authorization, AppSec, APIs, secrets, cloud, detection and backups, with exact config values |
 | "Secure-by-design review of this feature" | STRIDE / data-flow threat modeling with trust boundaries and abuse-case tests |
 | "How do we run this as a program?" | Vulnerability-management lifecycle: triage, severity SLAs, risk acceptance, KPIs, portfolio scale |
@@ -32,6 +32,7 @@ Every report has the same parts: **bottom line**, **fix first** (Critical → Lo
 For professional pentesters and bug-bounty hunters, the skill adds a full offensive methodology — always gated behind authorization:
 
 - **Authorization gate** — a signed [`engagement-scope.template.md`](plugins/website-security-shield/skills/website-security-shield/assets/engagement-scope.template.md) or published bounty scope is required before any active testing.
+- **Isolation & accountability** — test-environment isolation and blast-radius control, a reproducible **evidence pack** for every finding, and a timestamped [`engagement-activity-log.template.md`](plugins/website-security-shield/skills/website-security-shield/assets/engagement-activity-log.template.md) (with a cleanup checklist) that keeps an engagement in-scope and auditable.
 - **Recon & discovery** — passive OSINT then authorized active enumeration of the real attack surface.
 - **Exploitation methodology** — per bug class (SQLi, XSS, SSRF, SSTI, IDOR/BOLA, XXE, deserialization, request smuggling, CORS, API, prototype pollution): discover → validate with a **minimal safe proof-of-concept** → assess impact → **remediate** → **detect**.
 - **WAF & filter evasion** — to prove a control is inadequate, then fix it properly.
