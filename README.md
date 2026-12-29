@@ -1,6 +1,6 @@
 # Website Security Shield: a Claude skill
 
-![license](https://img.shields.io/badge/license-MIT-blue) ![version](https://img.shields.io/badge/version-1.6.0-green) ![frameworks](https://img.shields.io/badge/mapped%20to-OWASP%20%7C%20ATT%26CK%20%7C%20ATLAS%20%7C%20D3FEND%20%7C%20NIST%20CSF%20%7C%20AI%20RMF%20%7C%20CWE-orange) ![validate](https://github.com/DataSpoof/website-security-shield/actions/workflows/validate.yml/badge.svg)
+![license](https://img.shields.io/badge/license-MIT-blue) ![version](https://img.shields.io/badge/version-1.7.0-green) ![frameworks](https://img.shields.io/badge/mapped%20to-OWASP%20%7C%20ATT%26CK%20%7C%20ATLAS%20%7C%20D3FEND%20%7C%20NIST%20CSF%20%7C%20AI%20RMF%20%7C%20CWE-orange) ![validate](https://github.com/DataSpoof/website-security-shield/actions/workflows/validate.yml/badge.svg)
 
 **Protect any website from getting hacked — and run authorized penetration tests.** This skill makes Claude a website-security assistant for two audiences: owners who want to defend their site in plain language, and authorized pentesters / bug-bounty hunters who want advanced offensive methodology with the fix and detection for every technique.
 
@@ -17,11 +17,12 @@ It's built on OWASP Top 10:2025, the OWASP API Security Top 10, the OWASP Web Se
 | "I'm not technical, how do I stop my WordPress site getting hacked?" | A plain-language, step-by-step checklist with where-to-click instructions (also covers Shopify, Wix, Squarespace and Webflow) |
 | "Help! My site redirects to a spam site" | Incident response in the right order: contain, preserve evidence, change passwords (email first), find the way in, clean up, get the Google warning removed, legal duties |
 | "We're adding an AI chatbot. What are the risks?" | Prompt injection (direct and indirect), agent/tool abuse, RAG poisoning, cross-tenant leaks, output exfiltration, cost abuse |
-| "Could an automated/AI bot be attacking my site?" | Detecting & defending against **autonomous AI attack agents** — including the 2026 wave of multi-agent breach engines (ARTEX/CyberStrike/PentAGI class): behavioral signatures, tool-fan-out and evidence-re-request detection, rate/cost limits, bot management, deception/canaries, C2 detection |
+| "We run an MCP server / expose tools to an AI agent" | MCP & AI-tooling hardening: authentication, no arbitrary-exec tools, tool allow-lists, least privilege, egress control, audit logging — and how to run AI-driven security tooling safely |
+| "Could an automated/AI bot be attacking my site?" | Detecting & defending against **autonomous AI attack agents** — including the 2026 wave of multi-agent breach engines (ARTEX/CyberStrike/PentAGI) and the CAIRN-style blackboard swarms now used in real nation-state intrusions: behavioral signatures, tool-fan-out, evidence-re-request and convergent-swarm detection, rate/cost limits, bot management, deception/canaries, C2 detection |
 | "Give me a full security plan" | P0/P1 hardening checklist covering identity, authorization, AppSec, APIs, secrets, cloud, detection and backups, with exact config values |
 | "Secure-by-design review of this feature" | STRIDE / data-flow threat modeling with trust boundaries and abuse-case tests |
 | "How do we run this as a program?" | Vulnerability-management lifecycle: triage, severity SLAs, risk acceptance, KPIs, portfolio scale |
-| "Wire security into our CI/CD" | DevSecOps: pre-commit, security gates, SAST/DAST/SCA/IaC, policy-as-code; `code_scan.py --sarif` into GitHub code scanning |
+| "Wire security into our CI/CD" | DevSecOps: pre-commit, security gates, SAST/DAST/SCA/IaC, policy-as-code; `code_scan.py --sarif` into GitHub code scanning and `--fail-on HIGH` as a PR gate (changed-files-scoped) |
 | "Map this to PCI DSS / SOC 2 / ISO 27001 / GDPR / HIPAA" | Compliance mapping of findings to audit controls |
 | "Pentest this / how would an attacker find and exploit vulns here?" (authorized) | Full WSTG-mapped methodology: recon → discovery → validation with safe PoC → chaining → report — **after** a signed scope file is in place |
 

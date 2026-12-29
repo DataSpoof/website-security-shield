@@ -29,7 +29,7 @@ tags:
   - api-security
   - llm-security
   - defensive-security
-version: 1.6.0
+version: 1.7.0
 author: DataSpoof
 license: MIT
 authorization: >-
@@ -114,6 +114,7 @@ What the site handles decides what matters. A static brochure site mostly needs 
 | We have source code | **Code audit** | `scripts/code_scan.py`, then `references/code-audit-guide.md` |
 | Hosting, cloud, containers, CI/CD, DNS, CDN | **Infrastructure review** | `references/infrastructure-and-cloud.md` |
 | Site has AI, LLM, RAG or agent features | **AI security review** | `references/ai-llm-security.md` |
+| Runs an MCP server, exposes tools to an AI agent, or deploys AI-driven security tooling | **MCP / AI-tooling security** | `references/mcp-server-security.md` |
 | Worried about automated/AI-driven attacks, bots, autonomous scanners, or the new autonomous multi-agent breach engines (ARTEX/CyberStrike/PentAGI class) | **Agent-defense** | `references/defending-against-ai-attack-agents.md` |
 | "Give me a full plan" or "make my site secure" | **Hardening plan** | `references/hardening-checklist.md` |
 | "How would someone attack this?" or threat modelling | **Attack-surface map** | `references/attack-surface-catalog.md` |
@@ -162,6 +163,7 @@ It checks the HTTPS redirect, certificate expiry, old TLS versions, security hea
 python scripts/code_scan.py path/to/project
 python scripts/code_scan.py path/to/project --json     # machine-readable
 python scripts/code_scan.py path/to/project --sarif    # SARIF 2.1.0 for GitHub code scanning / DefectDojo / Jira
+python scripts/code_scan.py path/to/project --fail-on HIGH  # exit 1 if any finding >= HIGH (CI security gate)
 ```
 
 It flags hard-coded secrets (redacted) and risky patterns: SQL built from strings, shell execution, `eval`, unsafe deserialization, disabled TLS verification, wildcard CORS, debug mode, `innerHTML`, weak hashing, and JWT verification turned off. **These are leads, not verdicts.** Open each flagged line, check whether untrusted input actually reaches it, and drop false positives before reporting. Then do the manual review in `references/code-audit-guide.md`, because the most serious bug classes can't be found with grep: broken access control (IDOR/BOLA), missing role checks, mass assignment, business-logic abuse and race conditions.
@@ -250,6 +252,7 @@ Read only what the current mode needs:
 - `references/owner-quick-wins.md`: a plain-language checklist for non-technical owners and CMS or site-builder sites (WordPress specifics included).
 - `references/infrastructure-and-cloud.md`: DNS, CDN/cache, proxies, cloud IAM, containers, Kubernetes, CI/CD, supply chain, DDoS and bots.
 - `references/ai-llm-security.md`: prompt injection, RAG and agent threats, tool permissions, data leakage, multi-tenant isolation.
+- `references/mcp-server-security.md`: securing MCP servers and AI tool-calling — authentication, no arbitrary-exec tools, tool allow-lists, least privilege, egress control, audit logging; and safely running AI-driven security tooling yourself. Use when a site/team exposes an MCP server or builds an AI feature that calls tools.
 - `references/defending-against-ai-attack-agents.md`: detecting and defending against autonomous, LLM-driven attack agents — including the 2026 wave of autonomous multi-agent breach engines (tool-fan-out, evidence re-requests, distributed sub-agents) — with behavioral signatures, rate/cost limits, bot management, deception/canaries and C2 detection. Use when the owner is worried about automated or AI-driven attacks.
 - `references/incident-response.md`: what to do when the site is (or might be) hacked.
 
@@ -262,7 +265,7 @@ Read only what the current mode needs:
 
 **Advanced — authorized penetration testing** (read only in Pentest mode, after the authorization gate):
 
-- `references/pentest-methodology.md`: master guide — engagement phases, the authorization gate, test-environment isolation & blast-radius control, WSTG/PTES coverage, scoring, the report template, the evidence pack, the activity log, retest.
+- `references/pentest-methodology.md`: master guide — engagement phases, the authorization gate, test-environment isolation & blast-radius control, black/grey/white-box modes, WSTG/PTES coverage, scoring, the report template, the evidence pack, machine-readable findings, the activity log, retest.
 - `references/recon-and-discovery.md`: passive OSINT and authorized active enumeration to map the real attack surface.
 - `references/exploitation-methodology.md`: per bug class — discover → validate with a minimal safe PoC → assess/escalate within scope → remediate → detect.
 - `references/waf-and-filter-evasion.md`: why filters/WAFs fail, to prove a control is inadequate (and fix it properly).
@@ -271,3 +274,4 @@ Read only what the current mode needs:
 - `references/tooling-and-labs.md`: the standard toolchain and legal practice labs to build skill safely.
 - `assets/engagement-scope.template.md`: the scope/authorization file that gates all active testing.
 - `assets/engagement-activity-log.template.md`: the timestamped activity log + cleanup checklist that keeps an engagement accountable and in-scope.
+- `assets/finding.schema.json`: machine-readable JSON schema for findings (CVSS, CWE/OWASP/WSTG, evidence refs, status) so results flow into a tracker or vuln-management program.

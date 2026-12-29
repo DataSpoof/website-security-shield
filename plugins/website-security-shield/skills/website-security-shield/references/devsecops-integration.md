@@ -17,27 +17,39 @@ Enterprises don't audit once; they build security into the pipeline so every cha
 ## Pre-commit (catch it before it's committed)
 A `.pre-commit-config.yaml` with gitleaks (secrets), a linter, and optionally `code_scan.py` on changed files. A secret caught here never enters git history (and never needs rotating).
 
-## CI security gate (GitHub Actions sketch)
-Run on every PR, upload SARIF to code scanning, and **fail the build on new Critical/High**:
+## CI security gate (GitHub Actions)
+Run on every PR, upload SARIF to code scanning for annotations, and **fail the build on Critical/High** with `code_scan.py --fail-on` (it prints findings, then exits 1 when anything is at or above the chosen severity):
 ```yaml
-# .github/workflows/security.yml (illustrative)
+# .github/workflows/security.yml
 on: [pull_request]
 jobs:
   appsec:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Secret + risky-pattern scan (SARIF)
+      - name: Secret + risky-pattern scan (SARIF, non-blocking annotations)
         run: python scripts/code_scan.py . --sarif > results.sarif
+        continue-on-error: true
       - name: Upload to code scanning
         uses: github/codeql-action/upload-sarif@v3
         with: { sarif_file: results.sarif }
+      - name: Gate — fail the PR on Critical/High
+        run: python scripts/code_scan.py . --fail-on HIGH
       - name: Dependency audit
         run: pip-audit -r requirements.txt   # or npm audit --omit=dev / osv-scanner -r .
-      # Add Semgrep/CodeQL (SAST), trivy/checkov (IaC), and a gate step that
-      # fails the job when a new Critical/High finding is introduced.
+      # Add Semgrep/CodeQL (SAST) and trivy/checkov (IaC) as further gate steps.
 ```
-Keep gates **fast and low-false-positive** or developers route around them. Start in warn mode, fix the baseline, then enforce — same as rolling out a CSP.
+**Scope the gate to the change to keep it fast and fair.** On a PR, run the blocking scan over *only the changed files* so a new bug fails the build but the repo's existing backlog doesn't block unrelated work:
+```yaml
+      - name: Gate — changed files only
+        run: |
+          git fetch origin "$GITHUB_BASE_REF" --depth=1
+          mapfile -t CHANGED < <(git diff --name-only "origin/$GITHUB_BASE_REF"...HEAD)
+          [ ${#CHANGED[@]} -eq 0 ] && exit 0
+          mkdir -p _scan && cp --parents "${CHANGED[@]}" _scan/ 2>/dev/null || true
+          python scripts/code_scan.py _scan --fail-on HIGH
+```
+Keep gates **fast and low-false-positive** or developers route around them. Start in warn mode (`--sarif` only, no `--fail-on`), fix the baseline, then enforce the gate — same as rolling out a CSP.
 
 ## Policy as code
 Express "no new Critical/High may merge," "secrets block the build," "IaC must pass checkov" as code the pipeline enforces (OPA/Conftest, or the tool's own gate). Pair with **branch protection** + required reviews + CODEOWNERS so gates can't be bypassed. This is the SOC 2 CC8 / ISO A.8.25 change-management control in practice.

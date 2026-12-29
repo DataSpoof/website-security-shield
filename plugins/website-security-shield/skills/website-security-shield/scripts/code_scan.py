@@ -10,7 +10,10 @@ input really reaches it. Secrets are redacted in the output.
 Standard library only. Python 3.8+.
 
 Usage:
-  python code_scan.py <path> [--json] [--sarif] [--max-findings 400]
+  python code_scan.py <path> [--json] [--sarif] [--fail-on HIGH] [--max-findings 400]
+
+Exit codes: 0 normally; with --fail-on <SEVERITY>, exits 1 if any finding is at or
+above that severity (so it can gate a CI pipeline). Output is still printed first.
 """
 import argparse
 import json
@@ -249,6 +252,8 @@ def main():
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--sarif", action="store_true",
                     help="Emit SARIF 2.1.0 for GitHub code scanning / DefectDojo / other tools.")
+    ap.add_argument("--fail-on", choices=["CRITICAL", "HIGH", "MEDIUM", "LOW"], default=None,
+                    help="Exit with code 1 if any finding is at or above this severity (for CI security gates).")
     ap.add_argument("--max-findings", type=int, default=400)
     a = ap.parse_args()
     try:
@@ -286,14 +291,21 @@ def main():
     shown = findings[: a.max_findings]
     counts = {s: sum(1 for f in findings if f["severity"] == s) for s in SEV_ORDER}
 
+    # CI security gate: non-zero exit if anything at or above the chosen severity.
+    exit_code = 0
+    if a.fail_on:
+        threshold = SEV_ORDER[a.fail_on]
+        if any(SEV_ORDER.get(f["severity"], 9) <= threshold for f in findings):
+            exit_code = 1
+
     if a.sarif:
         print(json.dumps(to_sarif(shown, root), indent=2, ensure_ascii=False))
-        return
+        sys.exit(exit_code)
 
     if a.json:
         print(json.dumps({"root": root, "files_scanned": files, "total_findings": total, "summary": counts,
                           "findings": shown}, indent=2, ensure_ascii=False))
-        return
+        sys.exit(exit_code)
 
     print(f"\nCode security scan: {root}")
     print(f"Files scanned: {files}  |  Findings: {total}  |  " + "  ".join(f"{k}:{v}" for k, v in counts.items() if v))
@@ -310,6 +322,9 @@ def main():
     print("-" * 78)
     print("Heuristic leads only: confirm each by reading the code. This scan cannot find broken")
     print("access control (IDOR/BOLA), missing role checks, or business-logic flaws; review those manually.")
+    if a.fail_on and exit_code:
+        print(f"\nGATE FAILED: findings at or above {a.fail_on}. (--fail-on)")
+    sys.exit(exit_code)
 
 
 if __name__ == "__main__":

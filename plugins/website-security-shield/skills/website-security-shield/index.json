@@ -1,6 +1,6 @@
 {
   "name": "website-security-shield",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "domain": "cybersecurity",
   "subdomain": "web-application-security",
   "author": "DataSpoof",
@@ -193,6 +193,10 @@
         "title": "The web application is only one part of the attack surface. A web bug can escalate like this: container \u2192 service account \u2192 Kubernetes API \u2192 cloud IAM \u2192 every other workload and database. This file covers the layers around the application."
       },
       {
+        "file": "references/mcp-server-security.md",
+        "title": "The Model Context Protocol (MCP) lets an AI agent call external tools. It's now everywhere \u2014 IDE assistants, chat apps, internal copilots \u2014 and it has become its own attack surface. This guide is **defensive**: how to run an MCP server (or any \"AI can call this tool\" bridge) without handing an attacker, or a confused agent, the keys. Use it when a site or team exposes an MCP server, builds an AI feature that calls tools, or runs AI-driven security tooling internally."
+      },
+      {
         "file": "references/owner-quick-wins.md",
         "title": "For website owners who aren't developers: small businesses, bloggers, online shops, and sites on WordPress, Shopify, Wix, Squarespace, Webflow, Joomla or Drupal. Most real-world hacks of small sites come from a handful of causes: **stolen or weak passwords, outdated software and plugins, and no backups.** Fixing those stops most attacks."
       },
@@ -241,8 +245,9 @@
     ],
     "assets": [
       "assets/engagement-activity-log.template.md",
-      "assets/engagement-scope.template.md"
+      "assets/engagement-scope.template.md",
+      "assets/finding.schema.json"
     ]
   },
-  "generated_at": "2026-12-28T12:36:55Z"
+  "generated_at": "2026-12-29T11:06:55Z"
 }

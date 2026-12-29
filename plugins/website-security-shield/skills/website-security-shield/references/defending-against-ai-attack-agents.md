@@ -13,6 +13,12 @@ In 2026 a more capable class went mainstream as open-source: **autonomous multi-
 - **Evidence collection built in.** Their selling point is "proof for every finding," so they **re-request to capture reproducible evidence** — a probe that succeeds is immediately repeated to record the request/response as an artifact. Paired or near-duplicate requests around each hit are a tell.
 - **Sub-hours recon→exploit→report.** They run in a sandbox with no fear of crashing their own box, so they probe aggressively and complete a full chain in minutes to a few hours, any time of day.
 - **Distribution.** More advanced setups spread sub-agents across several egress IPs or sessions, so per-IP velocity looks tame while the *aggregate* against your app is a flood. Correlate by target and behavior, not just by source IP.
+- **Blackboard / stigmergy orchestration (CAIRN-style).** Some frameworks drop central control entirely: many **stateless worker agents** read and write a shared "fact-intent graph" and each independently picks the next action from the current state (an OODA loop). On the wire this looks like a swarm of loosely related, low-signal probes that *converge* on the same target and build on each other's results, with no obvious single controller.
+
+**This is now in the wild, not hypothetical.** In 2026 Palo Alto **Unit 42** attributed real intrusions (cluster **CL-STA-1238**) to a China-nexus actor running a **customized fork of CAIRN** — roughly 25 autonomous operations against ~19 organizations in weeks. Two lessons for defenders:
+
+- **It's cheap and scalable.** Reporting describes clusters running *thousands* of attack "projects" at very low cost. Expect your site to be probed by automation whether or not you're a specific target — opportunistic, broad, and relentless.
+- **Don't count on the attacker's model to refuse.** The operators ran it on commodity LLMs (e.g. DeepSeek, GLM) and the models **did not refuse** the tasking. Your defense must be **technical** — the controls below — never a hope that someone else's AI declines to attack you.
 
 Everything in the rest of this guide still applies — these engines are the agentic threat at a larger scale, so the detection and defenses below are exactly what blunts them. The additions to emphasize for this class are in the next two sections.
 
@@ -44,6 +50,8 @@ Most of these you can already emit from the controls in `hardening-checklist.md`
 - **Tool-fan-out (breach engines):** many *different* tool fingerprints (scanner UAs, nuclei/sqlmap/ffuf signatures) arriving in one coordinated window — one controller driving a toolbox, not one tool.
 - **Evidence re-requests (breach engines):** a successful probe immediately repeated with the same parameters — the agent capturing proof. Near-duplicate request pairs clustered on hits.
 - **Aggregate-not-per-IP (distributed breach engines):** low per-IP rates that sum to a flood against one app/endpoint set. Alert on per-target and per-behavior aggregates, not only per-source.
+- **Convergent swarm (blackboard/stigmergy, CAIRN-style):** many loosely related, low-signal sources that *build on each other* — one finds an endpoint, another immediately probes it, a third tries auth on it — converging on one target with no single high-volume controller. Correlate by target and by the way later requests use earlier results, not by source.
+- **AI-driven tool-selection (adaptive tooling):** the *choice* of technique changes based on each response — a 200 on a login triggers credential attacks, a parameter reflection triggers XSS payloads, a version banner triggers that CVE's exploit — faster and more context-fitted than a human pivoting. Scripted scanners run a fixed playbook; an AI picks the next tool from the answer it just got.
 
 Correlate, don't rely on one signal: *headless UA + breadth + reasoning-rhythm + sensitive-flow focus* together is a far stronger agent indicator than any one alone.
 
@@ -73,4 +81,6 @@ The same autonomy helps defenders. Within your authorized-testing scope (`pentes
 - [ ] Correlated detection (velocity + client-anomaly + rhythm + sensitive-flow) wired to a real alert
 - [ ] Aggregate (per-target, per-behavior) detection, not source-IP-only — defeats distributed breach engines
 - [ ] Alert on tool-fan-out and evidence re-request clusters (multi-agent breach-engine signatures)
+- [ ] Correlate convergent swarms (blackboard/stigmergy, CAIRN-style) by target + result-reuse, not source IP
+- [ ] Defense is technical, not a hope that the attacker's model refuses — assume it won't
 - [ ] Incident plan tested for a fast, broad, automated intrusion

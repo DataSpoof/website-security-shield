@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/DataSpoof/website-security-shield/assets/finding.schema.json",
+  "title": "Website Security Shield — Finding",
+  "description": "Machine-readable representation of a single security finding, mirroring the per-finding report template in references/pentest-methodology.md. One JSON object per finding; keep a report-level array of these alongside the human report so findings flow into a tracker or vuln-management program without re-keying.",
+  "type": "object",
+  "required": ["id", "title", "severity", "affected", "summary", "status"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable finding ID, used to cross-reference the report, the evidence artifact, and the activity log (e.g. F-012).",
+      "pattern": "^[A-Za-z0-9._-]+$"
+    },
+    "title": { "type": "string", "description": "Short human title of the flaw." },
+    "severity": {
+      "type": "string",
+      "description": "Qualitative severity. Report a chain at the chain's severity, not the weakest link.",
+      "enum": ["Critical", "High", "Medium", "Low", "Informational"]
+    },
+    "cvss": {
+      "type": "object",
+      "description": "CVSS score and vector. Base at minimum; add environmental if the deployment is known.",
+      "additionalProperties": false,
+      "properties": {
+        "version": { "type": "string", "enum": ["3.1", "4.0"] },
+        "score": { "type": "number", "minimum": 0, "maximum": 10 },
+        "vector": { "type": "string", "description": "e.g. CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N" }
+      }
+    },
+    "cwe": {
+      "type": "array",
+      "description": "CWE identifiers, e.g. CWE-89.",
+      "items": { "type": "string", "pattern": "^CWE-[0-9]+$" }
+    },
+    "owasp": {
+      "type": "array",
+      "description": "OWASP category tags, e.g. A03:2025 or API1:2023.",
+      "items": { "type": "string" }
+    },
+    "wstg": {
+      "type": "array",
+      "description": "OWASP WSTG test IDs/categories, e.g. WSTG-ATHZ-04.",
+      "items": { "type": "string" }
+    },
+    "affected": {
+      "type": "object",
+      "description": "What is affected.",
+      "additionalProperties": false,
+      "properties": {
+        "target": { "type": "string", "description": "Host / application in scope." },
+        "endpoint": { "type": "string", "description": "URL path or API operation." },
+        "parameter": { "type": "string", "description": "Parameter / field, if applicable." }
+      }
+    },
+    "summary": { "type": "string", "description": "One sentence: what the flaw is." },
+    "steps_to_reproduce": {
+      "type": "array",
+      "description": "Minimal, ordered steps/requests. Redact captured secrets.",
+      "items": { "type": "string" }
+    },
+    "proof_of_concept": { "type": "string", "description": "The benign marker proving impact (e.g. {{7*7}} -> 49; a cross-account object read with two test users)." },
+    "impact": { "type": "string", "description": "What an attacker achieves and the business consequence." },
+    "remediation": { "type": "string", "description": "The concrete fix (code/config) plus defense-in-depth." },
+    "detection": { "type": "string", "description": "Log signal / WAF rule / alert that would catch this." },
+    "evidence_ref": {
+      "type": "array",
+      "description": "Paths/filenames of stored evidence-pack artifacts for this finding (redacted). See pentest-methodology.md § Evidence pack.",
+      "items": { "type": "string" }
+    },
+    "authorization": {
+      "type": "object",
+      "description": "Ties the finding to the signed scope and the testing window.",
+      "additionalProperties": false,
+      "properties": {
+        "scope_item": { "type": "string" },
+        "tested_at": { "type": "string", "format": "date-time" },
+        "test_account": { "type": "string", "description": "Role/account used (not a real user)." },
+        "source_ip": { "type": "string" }
+      }
+    },
+    "references": {
+      "type": "array",
+      "description": "WSTG/CWE/vendor-advisory URLs or identifiers.",
+      "items": { "type": "string" }
+    },
+    "status": {
+      "type": "string",
+      "description": "Lifecycle state for vuln-management tracking.",
+      "enum": ["open", "triaged", "in_progress", "fixed", "retested_pass", "risk_accepted", "false_positive", "duplicate"]
+    },
+    "chain": {
+      "type": "array",
+      "description": "IDs of other findings this links with to form a higher-impact chain.",
+      "items": { "type": "string" }
+    }
+  }
+}
