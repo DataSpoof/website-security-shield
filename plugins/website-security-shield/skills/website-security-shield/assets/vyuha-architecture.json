@@ -1,0 +1,76 @@
+{
+  "name": "VYUHA Adaptive Layered-Defense Architecture",
+  "version": "1.0.0",
+  "description": "Machine-readable specification of the VYUHA (Mahabharata-inspired) layered-defense architecture. A design/assessment artifact used by the website-security-shield skill (see references/vyuha-adaptive-defense.md) — NOT a running engine. Architectural analogies only. Load it to drive a design review or a gap analysis against the skill's existing controls.",
+  "central_principle": "Don't just block attacks — detect, classify, isolate, deceive, contain and recover through coordinated defensive layers.",
+  "formations": [
+    { "id": "chakravyuha", "principle": "Concentric defensive layers", "implementation": "Multi-layer security gateway with progressively stricter verification", "phase": 1, "priority": "critical" },
+    { "id": "garudavyuha", "principle": "Wide coverage, concentrated centre", "implementation": "Distributed monitoring with a central threat-intelligence engine", "phase": 2, "priority": "critical" },
+    { "id": "padmavyuha", "principle": "Lotus-shaped, distributed structure", "implementation": "Segmented security zones per application component", "phase": 3, "priority": "critical" },
+    { "id": "vajrayuha", "principle": "Strong, concentrated defense", "implementation": "Hardened protection around databases, secrets and admin systems", "phase": 4, "priority": "critical" },
+    { "id": "suchimukha", "principle": "Narrow, focused penetration", "implementation": "Strictly controlled access paths, API gateways, zero-trust auth", "phase": 5, "priority": "high" },
+    { "id": "ardhachandravyuha", "principle": "Crescent, adaptive positioning", "implementation": "Adaptive edge filtering and risk-based perimeter", "phase": 6, "priority": "high" },
+    { "id": "makaravyuha", "principle": "Layered, coordinated formation", "implementation": "Coordinated detection and response across app, API and infra", "phase": 7, "priority": "high" },
+    { "id": "sarvatobhadra", "principle": "Protection from all directions", "implementation": "360-degree monitoring of inbound, outbound and internal activity", "phase": null, "priority": "high" },
+    { "id": "maya_jaal", "principle": "Illusion / labyrinth (deception)", "implementation": "Controlled deception network — decoys, isolated monitoring", "phase": 8, "priority": "advanced" }
+  ],
+  "chakravyuha_rings": [
+    { "ring": 1, "name": "Perimeter", "controls": ["CDN/reverse proxy", "DDoS mitigation", "WAF rules", "IP/ASN reputation", "geo/network anomaly signals"], "skill_ref": "infrastructure-and-cloud.md" },
+    { "ring": 2, "name": "Identity", "controls": ["MFA", "session integrity", "credential-stuffing detection", "device/session risk scoring", "zero-trust authorization"], "skill_ref": "auth-session-testing.md" },
+    { "ring": 3, "name": "Behaviour", "controls": ["request-frequency analysis", "browser/API fingerprinting", "bot detection", "suspicious-navigation / ATO indicators"], "skill_ref": "defending-against-ai-attack-agents.md" },
+    { "ring": 4, "name": "Application", "controls": ["input validation", "SQLi/XSS/SSRF prevention", "API schema validation", "IDOR/BOLA authorization", "RASP where supported"], "skill_ref": "code-audit-guide.md" },
+    { "ring": 5, "name": "Data", "controls": ["database least privilege", "encryption in transit/at rest", "secret management", "tenant isolation", "audit trails", "sensitive-op approval"], "skill_ref": "hardening-checklist.md" },
+    { "ring": 0, "name": "Core", "controls": ["critical application data and operations"], "skill_ref": null }
+  ],
+  "fast_path_note": "Do not make every request traverse every ring synchronously. Use a fast path for trusted low-risk traffic; escalate to stronger checks only for suspicious requests. Cache policy decisions where safe.",
+  "padmavyuha_zones": [
+    { "zone": "public", "resources": ["landing pages", "public APIs"], "policy": ["WAF", "caching", "rate limits"] },
+    { "zone": "user", "resources": ["profiles", "account data"], "policy": ["authentication", "tenant isolation"] },
+    { "zone": "transaction", "resources": ["payments", "orders"], "policy": ["strong authorization", "transaction controls"] },
+    { "zone": "administrative", "resources": ["admin dashboard"], "policy": ["MFA", "device verification", "privileged access"] },
+    { "zone": "internal", "resources": ["databases", "secrets"], "policy": ["private network", "least privilege"] },
+    { "zone": "ai", "resources": ["LLMs", "RAG", "MCP tools"], "policy": ["tool allow-lists", "scoped permissions", "data controls"] }
+  ],
+  "zone_rule": "Compromising one zone must not automatically grant access to another (microsegmentation, separate credentials, workload identity, network policy).",
+  "vajrayuha_assets": ["database credentials", "payment processing", "auth/signing keys", "cloud IAM roles", "admin accounts", "customer PII"],
+  "vajrayuha_controls": ["hardware-backed/managed key protection", "separate service identities", "just-in-time privileged access", "multi-party approval for sensitive ops", "immutable audit logs", "database network isolation"],
+  "suchimukha_principles": ["every API has an explicit permission policy", "every service has its own identity", "every sensitive operation has an authorization check", "no implicit service-to-service trust", "outbound restricted to approved destinations (egress allow-list)"],
+  "ardhachandra_risk_tiers": [
+    { "risk": "normal", "response": "permit (fast path)" },
+    { "risk": "low", "response": "standard rate limits" },
+    { "risk": "medium", "response": "CAPTCHA / additional verification" },
+    { "risk": "high", "response": "step-up authentication, temporary throttling" },
+    { "risk": "critical", "response": "block the session/credential and initiate containment" }
+  ],
+  "ardhachandra_guardrail": "Never permanently block on a single weak signal. Use multiple indicators, confidence scores, and recovery mechanisms to limit false positives.",
+  "maya_jaal_safeguards": [
+    "Never secretly hold an attacker indefinitely.",
+    "Never attack their machine.",
+    "Never interfere with unrelated network traffic.",
+    "Containment stays within infrastructure you own or administer.",
+    "The deception environment must be isolated, reversible, and safe for legitimate users who trip a false positive."
+  ],
+  "vie": {
+    "name": "Vyuha Intelligence Engine",
+    "behavior": "Continuously learns from security events and RECOMMENDS formation changes. Simulates impact, validates in staging, proposes a policy update — never silently changes production.",
+    "metrics": ["attack-detection precision", "false-positive rate", "containment time", "request latency", "recovery time"]
+  },
+  "engineering_principles": [
+    "Fail safely: a failed security component must not automatically take the whole site down.",
+    "Low latency: asynchronous analysis and cached policy decisions where safe.",
+    "No uncontrolled retaliation: containment stays within infrastructure you own or administer.",
+    "Explainable decisions: every block/challenge/isolation carries an evidence trail.",
+    "Self-improvement with safeguards: learn from incidents, but never let an AI autonomously rewrite production security policy without validation and rollback."
+  ],
+  "skill_mapping": {
+    "scripts/site_check.py": "Chakravyuha perimeter assessment (Ring 1)",
+    "scripts/code_scan.py": "Vajrayuha critical-asset & code assessment",
+    "scripts/pentest_checklist.py": "Suchimukha access-path verification",
+    "references/attack-surface-catalog.md": "Garudavyuha attack-surface intelligence",
+    "references/hardening-checklist.md": "Padmavyuha segmentation + per-ring controls",
+    "references/incident-response.md": "Makaravyuha coordinated response",
+    "references/defending-against-ai-attack-agents.md": "Adaptive threat correlation + Maya-Jaal deception",
+    "references/threat-modeling.md": "Choosing zones, trust boundaries and crown jewels"
+  },
+  "disclaimer": "Architectural analogies to Mahabharata formations, not historical claims. This spec describes a target architecture to design and assess; the skill is an assistant/assessment toolkit, not a deployed inline WAF/IPS/runtime."
+}

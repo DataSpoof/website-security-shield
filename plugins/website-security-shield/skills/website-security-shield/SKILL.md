@@ -29,7 +29,7 @@ tags:
   - api-security
   - llm-security
   - defensive-security
-version: 1.9.0
+version: 1.10.0
 author: DataSpoof
 license: MIT
 authorization: >-
@@ -120,6 +120,7 @@ What the site handles decides what matters. A static brochure site mostly needs 
 | "Give me a full plan" or "make my site secure" | **Hardening plan** | `references/hardening-checklist.md` |
 | "How would someone attack this?" or threat modelling | **Attack-surface map** | `references/attack-surface-catalog.md` |
 | Secure-by-design review of a new feature/system (STRIDE, data-flow, trust boundaries) | **Threat model** | `references/threat-modeling.md` |
+| "Design a layered/adaptive defense architecture", defense-in-depth, zero-trust/segmentation blueprint, or the VYUHA (Mahabharata-inspired) model | **Defense architecture** | `references/vyuha-adaptive-defense.md` |
 | Enterprise program: triage, SLAs, risk acceptance, metrics, portfolio, re-test cadence | **Vuln management** | `references/vulnerability-management.md` |
 | CI/CD, "automate this", shift-left, security gates in the pipeline | **DevSecOps** | `references/devsecops-integration.md` |
 | Compliance / audit (PCI DSS, SOC 2, ISO 27001, GDPR, HIPAA) | **Compliance mapping** | `mappings/compliance.md` |
@@ -261,6 +262,7 @@ Read only what the current mode needs:
 **Enterprise program & secure design:**
 
 - `references/threat-modeling.md`: STRIDE / data-flow threat modeling for secure-by-design review.
+- `references/vyuha-adaptive-defense.md`: the VYUHA layered/adaptive defense architecture (Mahabharata-inspired) — Chakravyuha rings, Garuda sensing + correlation, Padma zone segmentation, Vajra crown-jewel protection, Suchimukha zero-trust paths, Ardhachandra risk tiers, Makara coordinated IR, Maya-Jaal controlled deception — mapped onto the skill's existing controls, with engineering principles and an adoption roadmap. Use to design or review a defense-in-depth/zero-trust blueprint. Machine-readable spec: `assets/vyuha-architecture.json`.
 - `references/vulnerability-management.md`: lifecycle, severity SLAs, risk acceptance, KPIs, portfolio scale, re-test cadence.
 - `references/devsecops-integration.md`: shift-left — pre-commit, CI security gates, SAST/DAST/SCA/IaC, policy-as-code.
 - `mappings/compliance.md`: map findings to PCI DSS 4.0, SOC 2, ISO 27001, GDPR, HIPAA.
@@ -278,3 +280,4 @@ Read only what the current mode needs:
 - `assets/engagement-activity-log.template.md`: the timestamped activity log + cleanup checklist that keeps an engagement accountable and in-scope.
 - `assets/finding.schema.json`: machine-readable JSON schema for findings (CVSS, CWE/OWASP/WSTG, evidence refs, status, and a `validation` field — exploited vs static-hypothesis — for honest CI gating) so results flow into a tracker or vuln-management program.
 - `assets/scope.schema.json`: machine-readable JSON schema for the engagement scope — typed in/out-of-scope rules and operational rules-of-engagement (rate, concurrency, login caps, 429 backoff) — so tooling/agents can read and enforce scope. Mirrors the signed scope file; never a substitute for the signature.
+- `assets/vyuha-architecture.json`: machine-readable spec of the VYUHA defense architecture (formations, Chakravyuha rings, Padma zones, risk tiers, Maya-Jaal safeguards, engineering principles, skill mapping) — drives a design review or gap analysis. Companion to `references/vyuha-adaptive-defense.md`.

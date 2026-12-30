@@ -1,6 +1,6 @@
 {
   "name": "website-security-shield",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "domain": "cybersecurity",
   "subdomain": "web-application-security",
   "author": "DataSpoof",
@@ -221,6 +221,10 @@
         "title": "A one-off audit finds bugs; a **program** keeps a portfolio of apps secure over time. This is how an enterprise runs vulnerability management, and how this skill's findings feed into it. Use it when the context is a security team, many applications, auditors, or \"how do we operationalize this?\""
       },
       {
+        "file": "references/vyuha-adaptive-defense.md",
+        "title": "A design/methodology reference for building a **multi-layer, adaptive** website defense, framed by the *Vyuha* (battle formations) of the Mahabharata. Use it when an owner, architect or team wants a coherent **architecture** \u2014 not just a checklist \u2014 for how their controls fit together: how a request is progressively vetted, how components are segmented, how the crown jewels are isolated, how suspicious sessions are contained and deceived, and how it all coordinates into one defense."
+      },
+      {
         "file": "references/waf-and-filter-evasion.md",
         "title": "Why blocklists and WAFs get bypassed, so an authorized tester can **prove a control is inadequate** and a defender can fix it properly. The lesson for the report is always the same: **a WAF is a speed bump, not a fix.** The real remediation is parameterized queries, output encoding, allow-list validation and server-side authorization \u2014 the WAF buys time, nothing more."
       }
@@ -247,8 +251,9 @@
       "assets/engagement-activity-log.template.md",
       "assets/engagement-scope.template.md",
       "assets/finding.schema.json",
-      "assets/scope.schema.json"
+      "assets/scope.schema.json",
+      "assets/vyuha-architecture.json"
     ]
   },
-  "generated_at": "2026-12-30T13:08:36Z"
+  "generated_at": "2026-12-30T13:18:01Z"
 }
