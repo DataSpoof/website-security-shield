@@ -29,7 +29,7 @@ tags:
   - api-security
   - llm-security
   - defensive-security
-version: 1.8.0
+version: 1.9.0
 author: DataSpoof
 license: MIT
 authorization: >-
@@ -267,7 +267,7 @@ Read only what the current mode needs:
 
 **Advanced — authorized penetration testing** (read only in Pentest mode, after the authorization gate):
 
-- `references/pentest-methodology.md`: master guide — engagement phases, the authorization gate, test-environment isolation & blast-radius control (including control-plane/target-plane network segmentation), black/grey/white-box modes, WSTG/PTES coverage, scoring, the report template, the evidence pack, machine-readable findings, the activity log, retest.
+- `references/pentest-methodology.md`: master guide — engagement phases, the authorization gate, test-environment isolation & blast-radius control (including control-plane/target-plane network segmentation), black/grey/white-box modes, WSTG/PTES coverage, scoring, the report template, the evidence pack, machine-readable findings, validation discipline (exploited vs hypothesis) and DAST↔SAST reconciliation, the activity log, retest.
 - `references/recon-and-discovery.md`: passive OSINT and authorized active enumeration to map the real attack surface.
 - `references/exploitation-methodology.md`: per bug class — discover → validate with a minimal safe PoC → assess/escalate within scope → remediate → detect.
 - `references/waf-and-filter-evasion.md`: why filters/WAFs fail, to prove a control is inadequate (and fix it properly).
@@ -276,4 +276,5 @@ Read only what the current mode needs:
 - `references/tooling-and-labs.md`: the standard toolchain and legal practice labs to build skill safely.
 - `assets/engagement-scope.template.md`: the scope/authorization file that gates all active testing.
 - `assets/engagement-activity-log.template.md`: the timestamped activity log + cleanup checklist that keeps an engagement accountable and in-scope.
-- `assets/finding.schema.json`: machine-readable JSON schema for findings (CVSS, CWE/OWASP/WSTG, evidence refs, status) so results flow into a tracker or vuln-management program.
+- `assets/finding.schema.json`: machine-readable JSON schema for findings (CVSS, CWE/OWASP/WSTG, evidence refs, status, and a `validation` field — exploited vs static-hypothesis — for honest CI gating) so results flow into a tracker or vuln-management program.
+- `assets/scope.schema.json`: machine-readable JSON schema for the engagement scope — typed in/out-of-scope rules and operational rules-of-engagement (rate, concurrency, login caps, 429 backoff) — so tooling/agents can read and enforce scope. Mirrors the signed scope file; never a substitute for the signature.

@@ -41,6 +41,11 @@ List exact hosts, domains, IP ranges, apps, and API base paths. Anything not lis
 
 ## 6. Rules of engagement (impact limits)
 - **No denial of service / load testing** unless explicitly authorized here: ______
+- **Operational limits (the tester rate-limits their *own* tooling to these):**
+  - Max request rate / concurrency: ______ (e.g. 5 req/s, 2 concurrent)
+  - Login attempts capped per account: ______ (e.g. 5 — never a real brute-force against real users)
+  - Back off on rate-limit signals: ______ (e.g. pause 60s on any HTTP 429)
+  - Avoid-list beyond §4 (fragile endpoints, export/delete actions): ______
 - **No destructive actions:** no deleting/modifying production data, no ransomware simulation, no persistence that isn't cleaned up.
 - **Proof-of-concept only:** demonstrate impact with the *minimum* necessary. For data access, retrieve a single benign record or a row count — never bulk-exfiltrate real PII. For RCE, run a harmless marker command (e.g. `id`, `whoami`) — nothing that alters the system.
 - **Credentials provided (if any):** test accounts, roles, API keys — listed separately, never in this file.
@@ -58,6 +63,9 @@ List exact hosts, domains, IP ranges, apps, and API base paths. Anything not lis
 ## 8. Incident & stop conditions
 - If you find an **active compromise by a real attacker**, or cause an outage: stop, contact the emergency contact immediately.
 - Client "stop testing" contact and channel:
+
+## 8a. Optional: machine-readable companion
+For tooling (or an AI agent) that needs to *enforce* scope, mirror the above into a structured file against [`scope.schema.json`](scope.schema.json): typed `in_scope`/`out_of_scope` rules (`domain`, `subdomain`, `url_path`, `ip_cidr`, `api_base`, `method`, `header`, `parameter`, `code_path`) and the §6 operational limits as `rules_of_engagement` (rate, concurrency, login cap, 429 backoff). It must **agree with** this signed file and point back to it — it mirrors the authorization, it never grants it. Keep real credentials out of it, same as this file.
 
 ## 9. This file is the authority — treat it as read-only during testing
 

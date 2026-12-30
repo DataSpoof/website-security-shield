@@ -2,6 +2,13 @@
 
 Advanced testing of identity and session controls — WSTG ATHN/SESS/IDNT. **Gate:** in-scope, in-window, authorized targets only (`pentest-methodology.md`); test with **your own test accounts**, never real users' credentials. Any real credentials you discover are a stop-and-report, not a pivot.
 
+## Before you test: define the login flow, then preflight it
+Authenticated (grey-box/white-box) testing only works if the tooling can actually log in — and a scan that silently lost its session wastes the window and reports false "all clear" on everything behind auth. Borrow the discipline the better autonomous testers use:
+
+- **Write the login as a declarative recipe with placeholders**, not hard-coded secrets: plain steps like "go to `/login`, fill email `$username`, fill password `$password`, submit; if prompted, enter TOTP `$totp`." Support the real-world variants — email magic-link and email-OTP — as steps too (`$email_address`, `$email_otp`). The **placeholders keep real credentials out of the recipe/scope file**; the actual values come from the separate credentials list (scope §6), matching the rule that secrets never live in the scope file.
+- **Preflight auth before the full run.** Do a login-only check first and confirm you reach an authenticated page. If it fails, fix the recipe or credentials *before* spending the engagement — don't let every behind-login test silently run unauthenticated.
+- **One recipe per role.** Grey-box authorization testing needs a session for each role (and ideally two accounts per role) to prove IDOR/BOLA/BFLA across trust boundaries.
+
 ## Authentication [WSTG-ATHN]
 - **Credentials over the channel:** login/reset/register must be HTTPS-only; check for creds in URLs, logs, referrer.
 - **Username/account enumeration:** do login, reset and registration reveal which accounts exist (different messages, status codes, or **timing**)? Report it — it enables targeted attacks.

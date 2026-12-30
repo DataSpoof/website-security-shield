@@ -1,6 +1,6 @@
 # Website Security Shield: a Claude skill
 
-![license](https://img.shields.io/badge/license-MIT-blue) ![version](https://img.shields.io/badge/version-1.8.0-green) ![frameworks](https://img.shields.io/badge/mapped%20to-OWASP%20%7C%20ATT%26CK%20%7C%20ATLAS%20%7C%20D3FEND%20%7C%20NIST%20CSF%20%7C%20AI%20RMF%20%7C%20CWE-orange) ![validate](https://github.com/DataSpoof/website-security-shield/actions/workflows/validate.yml/badge.svg)
+![license](https://img.shields.io/badge/license-MIT-blue) ![version](https://img.shields.io/badge/version-1.9.0-green) ![frameworks](https://img.shields.io/badge/mapped%20to-OWASP%20%7C%20ATT%26CK%20%7C%20ATLAS%20%7C%20D3FEND%20%7C%20NIST%20CSF%20%7C%20AI%20RMF%20%7C%20CWE-orange) ![validate](https://github.com/DataSpoof/website-security-shield/actions/workflows/validate.yml/badge.svg)
 
 **Protect any website from getting hacked — and run authorized penetration tests.** This skill makes Claude a website-security assistant for two audiences: owners who want to defend their site in plain language, and authorized pentesters / bug-bounty hunters who want advanced offensive methodology with the fix and detection for every technique.
 
@@ -32,10 +32,12 @@ Every report has the same parts: **bottom line**, **fix first** (Critical → Lo
 
 For professional pentesters and bug-bounty hunters, the skill adds a full offensive methodology — always gated behind authorization:
 
-- **Authorization gate** — a signed [`engagement-scope.template.md`](plugins/website-security-shield/skills/website-security-shield/assets/engagement-scope.template.md) or published bounty scope is required before any active testing. The scope is the **read-only** rules of engagement, and **a new session is not new authorization** — scope and window are re-checked each session.
+- **Authorization gate** — a signed [`engagement-scope.template.md`](plugins/website-security-shield/skills/website-security-shield/assets/engagement-scope.template.md) or published bounty scope is required before any active testing. The scope is the **read-only** rules of engagement, and **a new session is not new authorization** — scope and window are re-checked each session. A machine-readable [`scope.schema.json`](plugins/website-security-shield/skills/website-security-shield/assets/scope.schema.json) (typed in/out-of-scope rules + operational RoE: rate, concurrency, login caps, 429 backoff) lets tooling enforce scope.
 - **Isolation & accountability** — test-environment isolation and blast-radius control (including **control-plane/target-plane network segmentation** with default-deny egress), a reproducible **evidence pack** for every finding, and a timestamped [`engagement-activity-log.template.md`](plugins/website-security-shield/skills/website-security-shield/assets/engagement-activity-log.template.md) (with a cleanup checklist) that keeps an engagement in-scope and auditable.
 - **Recon & discovery** — passive OSINT then authorized active enumeration of the real attack surface.
 - **Exploitation methodology** — per bug class (SQLi, XSS, SSRF, SSTI, IDOR/BOLA, XXE, deserialization, request smuggling, CORS, API, prototype pollution): discover → validate with a **minimal safe proof-of-concept** → assess impact → **remediate** → **detect**.
+- **Validation discipline & honest CI gating** — every finding is tagged **exploited vs static-hypothesis** ([`finding.schema.json`](plugins/website-security-shield/skills/website-security-shield/assets/finding.schema.json)); CI gates hard-fail only on confirmed findings, and a **partial/errored scan is never a pass**. Plus DAST↔SAST **reconciliation** (dedup the dynamic and code streams, anchor each finding to the source line).
+- **Authenticated-testing setup** — a declarative login recipe (placeholders, not secrets) with a **preflight** that verifies login before the run.
 - **WAF & filter evasion** — to prove a control is inadequate, then fix it properly.
 - **Auth/session testing** — OAuth/OIDC, SAML, JWT, MFA, password-reset and session flaws.
 - **Business logic & chaining** — the flaws scanners miss, and turning small bugs into critical impact.
@@ -96,7 +98,10 @@ skills/website-security-shield/
 │   ├── business-logic-and-chaining.md# [pentest] logic flaws + chaining
 │   └── tooling-and-labs.md           # [pentest] toolchain + legal practice labs
 ├── assets/
-│   └── engagement-scope.template.md  # [pentest] signed scope that gates active testing
+│   ├── engagement-scope.template.md  # [pentest] signed scope that gates active testing
+│   ├── engagement-activity-log.template.md # [pentest] timestamped action log + cleanup
+│   ├── scope.schema.json             # [pentest] machine-readable scope + rules-of-engagement
+│   └── finding.schema.json           # machine-readable findings (validation, status, CVSS)
 └── scripts/
     ├── site_check.py                 # non-intrusive external health check
     ├── code_scan.py                  # secret and risky-pattern scanner

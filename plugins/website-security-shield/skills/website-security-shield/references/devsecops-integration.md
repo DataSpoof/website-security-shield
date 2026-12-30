@@ -51,6 +51,30 @@ jobs:
 ```
 Keep gates **fast and low-false-positive** or developers route around them. Start in warn mode (`--sarif` only, no `--fail-on`), fix the baseline, then enforce the gate — same as rolling out a CSP.
 
+### Gate on confirmed, not hypothesized
+The best autonomous testers follow a "no exploit, no report" rule: they only report a finding once a working proof-of-concept demonstrates it, and their CI gate fails the build **only** on *proven* findings — a static-analysis hypothesis never breaks a pipeline on its own. Borrow that discipline so your gate stays trusted:
+
+- **`code_scan.py` findings are hypotheses, not verdicts.** They're pattern matches that still need a human (or a validated dynamic test) to confirm untrusted input actually reaches the sink. Treating every static lead as a hard build-breaker trains developers to route around the gate — the opposite of shifting left.
+- **Two lanes.** Run the static scan as a **warning** lane (`--sarif` → code-scanning annotations, `continue-on-error: true`) so leads are visible on the PR without blocking. Reserve a **blocking** lane for things with high confidence: confirmed secrets (a live secret is self-evidently real), SCA criticals with a known exploit, IaC policy violations, and findings a human has triaged to `validation.method: exploited`/`confirmed` in `finding.schema.json`.
+- **Changed-files `--fail-on` is a middle ground**, not a verdict: it keeps a *new* high-severity lead from merging silently, but pair it with fast human triage so false positives get cleared, not worked-around.
+
+### A partial or errored scan is never a pass
+A gate that treats "the scanner crashed" the same as "nothing found" gives false assurance — the exact failure mode a mature pipeline guards against (incomplete runs are marked, not counted as clean). Make the CI step distinguish outcomes by **exit code**, and treat anything but a clean, complete run as *not passing*:
+
+```yaml
+      - name: Gate — fail on findings, and on an incomplete scan
+        run: |
+          set +e
+          python scripts/code_scan.py _scan --fail-on HIGH; rc=$?
+          set -e
+          case $rc in
+            0) echo "clean" ;;                              # pass
+            1) echo "::error::blocking findings"; exit 1 ;; # findings at/above threshold
+            *) echo "::error::scan errored (exit $rc) — not a pass"; exit 1 ;;  # crash / bad args / partial
+          esac
+```
+`code_scan.py` exits 0 clean, 1 on a gated finding, and non-zero-non-1 on error. The same rule applies to any scanner you add: a timeout, an auth-preflight failure, or a half-finished DAST run must fail the gate, never pass it by default.
+
 ## Policy as code
 Express "no new Critical/High may merge," "secrets block the build," "IaC must pass checkov" as code the pipeline enforces (OPA/Conftest, or the tool's own gate). Pair with **branch protection** + required reviews + CODEOWNERS so gates can't be bypassed. This is the SOC 2 CC8 / ISO A.8.25 change-management control in practice.
 

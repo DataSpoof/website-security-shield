@@ -89,6 +89,23 @@
       "description": "Lifecycle state for vuln-management tracking.",
       "enum": ["open", "triaged", "in_progress", "fixed", "retested_pass", "risk_accepted", "false_positive", "duplicate"]
     },
+    "validation": {
+      "type": "object",
+      "description": "How strongly this finding is substantiated — the 'no exploit, no report' discipline made explicit. A finding proven by a working benign PoC is far more actionable than an unvalidated static lead. CI security gates should hard-fail only on 'exploited' (or human-confirmed) findings; a 'static-hypothesis' should warn and require triage, never break the build on its own. See devsecops-integration.md § Gate on confirmed, not hypothesized.",
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "type": "string",
+          "description": "exploited = demonstrated against the running app with a benign working PoC; observed = seen dynamically (e.g. reflected/returned) but not fully exploited; static-hypothesis = flagged from code/config/scan only, not yet validated against the live app.",
+          "enum": ["exploited", "observed", "static-hypothesis"]
+        },
+        "confidence": {
+          "type": "string",
+          "description": "Confidence the finding is real and reachable. Use 'confirmed' only for an 'exploited' finding; for 'static-hypothesis' it reflects how likely untrusted input actually reaches the sink.",
+          "enum": ["confirmed", "high", "medium", "low"]
+        }
+      }
+    },
     "chain": {
       "type": "array",
       "description": "IDs of other findings this links with to form a higher-impact chain.",
