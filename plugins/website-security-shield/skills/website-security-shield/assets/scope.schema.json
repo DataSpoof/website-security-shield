@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/DataSpoof/website-security-shield/assets/scope.schema.json",
+  "title": "Website Security Shield — Engagement Scope (machine-readable)",
+  "description": "A machine-readable companion to assets/engagement-scope.template.md. It encodes the SAME authorization as the signed prose file — never a substitute for the signature — in a form that tooling (and an AI agent) can read and enforce: typed in-scope/out-of-scope rules plus explicit operational rules of engagement. The signed human scope file remains the authority (see SKILL.md § Authorization gate); this file must agree with it. Treat it as read-only during an engagement: change scope by re-signing the prose file and regenerating this, not by editing this to permit an action.",
+  "type": "object",
+  "required": ["engagement", "authorization", "window", "in_scope", "rules_of_engagement"],
+  "additionalProperties": false,
+  "properties": {
+    "engagement": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "tester": { "type": "string" },
+        "client": { "type": "string" },
+        "mode": { "type": "string", "enum": ["black-box", "grey-box", "white-box"], "description": "See pentest-methodology.md § Testing modes." },
+        "environment": { "type": "string", "enum": ["production", "staging", "mirror", "dedicated-test-tenant"], "description": "Prefer non-production." }
+      }
+    },
+    "authorization": {
+      "type": "object",
+      "description": "Points back to the signed authority. This JSON does not itself grant authorization.",
+      "additionalProperties": false,
+      "properties": {
+        "signed_scope_file": { "type": "string", "description": "Path to the signed engagement-scope.md this mirrors." },
+        "signatory": { "type": "string", "description": "Name/title of the person who signed (authority to grant access)." },
+        "bug_bounty_program": { "type": "string", "description": "If a published bounty scope is the authority instead of a signature: program name/URL." }
+      }
+    },
+    "window": {
+      "type": "object",
+      "description": "Testing window — outside it, testing is unauthorized. Re-checked each session (a new run is not new authorization).",
+      "additionalProperties": false,
+      "required": ["start", "end"],
+      "properties": {
+        "start": { "type": "string", "format": "date-time" },
+        "end": { "type": "string", "format": "date-time" },
+        "permitted_hours": { "type": "string", "description": "e.g. 'weekdays 20:00-06:00 UTC' to avoid business impact." }
+      }
+    },
+    "in_scope": {
+      "type": "array",
+      "description": "Targets explicitly authorized. Anything not matched here is out of scope.",
+      "items": { "$ref": "#/$defs/rule" }
+    },
+    "out_of_scope": {
+      "type": "array",
+      "description": "Explicit exclusions. An out_of_scope match always wins over an in_scope match.",
+      "items": { "$ref": "#/$defs/rule" }
+    },
+    "focus": {
+      "type": "array",
+      "description": "Optional: areas to prioritize (does not widen scope — must still be in_scope).",
+      "items": { "$ref": "#/$defs/rule" }
+    },
+    "rules_of_engagement": {
+      "type": "object",
+      "description": "Operational limits the tester (and any tooling) must obey. The tester rate-limits their own tooling to these, not merely agrees to them.",
+      "additionalProperties": false,
+      "properties": {
+        "max_requests_per_second": { "type": "number", "minimum": 0 },
+        "max_concurrency": { "type": "integer", "minimum": 1 },
+        "login_attempt_cap_per_account": { "type": "integer", "minimum": 1, "description": "e.g. 5 — never run a real brute-force against real users." },
+        "backoff_on_429_seconds": { "type": "number", "minimum": 0, "description": "e.g. 60 — back off when the target signals rate limiting." },
+        "dos_testing_allowed": { "type": "boolean", "default": false },
+        "destructive_actions_allowed": { "type": "boolean", "default": false },
+        "social_engineering_allowed": { "type": "boolean", "default": false },
+        "data_handling": { "type": "string", "description": "e.g. 'retrieve one benign record or a row count; never bulk-exfiltrate PII; real data found = stop-and-report'." },
+        "notes": { "type": "array", "items": { "type": "string" }, "description": "Free-text RoE lines, e.g. 'stop and call the emergency contact on any outage'." }
+      }
+    }
+  },
+  "$defs": {
+    "rule": {
+      "type": "object",
+      "description": "One typed scope rule.",
+      "additionalProperties": false,
+      "required": ["type", "value"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "What the value matches.",
+          "enum": ["domain", "subdomain", "url_path", "ip_cidr", "api_base", "method", "header", "parameter", "code_path"]
+        },
+        "value": { "type": "string", "description": "The match value: a host, a path/glob, a CIDR, an HTTP method, a header/parameter name, or a repo-relative path/glob for code_path." },
+        "description": { "type": "string" }
+      }
+    }
+  }
+}
