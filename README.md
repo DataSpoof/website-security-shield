@@ -1,6 +1,6 @@
 # Website Security Shield: a Claude skill
 
-![license](https://img.shields.io/badge/license-MIT-blue) ![version](https://img.shields.io/badge/version-1.9.0-green) ![frameworks](https://img.shields.io/badge/mapped%20to-OWASP%20%7C%20ATT%26CK%20%7C%20ATLAS%20%7C%20D3FEND%20%7C%20NIST%20CSF%20%7C%20AI%20RMF%20%7C%20CWE-orange) ![validate](https://github.com/DataSpoof/website-security-shield/actions/workflows/validate.yml/badge.svg)
+![license](https://img.shields.io/badge/license-MIT-blue) ![version](https://img.shields.io/badge/version-1.10.0-green) ![frameworks](https://img.shields.io/badge/mapped%20to-OWASP%20%7C%20ATT%26CK%20%7C%20ATLAS%20%7C%20D3FEND%20%7C%20NIST%20CSF%20%7C%20AI%20RMF%20%7C%20CWE-orange) ![validate](https://github.com/DataSpoof/website-security-shield/actions/workflows/validate.yml/badge.svg)
 
 **Protect any website from getting hacked — and run authorized penetration tests.** This skill makes Claude a website-security assistant for two audiences: owners who want to defend their site in plain language, and authorized pentesters / bug-bounty hunters who want advanced offensive methodology with the fix and detection for every technique.
 
@@ -21,6 +21,7 @@ It's built on OWASP Top 10:2025, the OWASP API Security Top 10, the OWASP Web Se
 | "Could an automated/AI bot be attacking my site?" | Detecting & defending against **autonomous AI attack agents** — including the 2026 wave of multi-agent breach engines (ARTEX/CyberStrike/PentAGI), the CAIRN-style blackboard swarms now used in real nation-state intrusions, and a **kill-chain-phase → detection map** for Decepticon-class red-team agents (recon/exploit/auth/C2/persistence, with Sliver/BloodHound/metasploit-class signals): behavioral signatures, tool-fan-out, evidence-re-request and convergent-swarm detection, rate/cost limits, bot management, deception/canaries, C2 detection |
 | "Give me a full security plan" | P0/P1 hardening checklist covering identity, authorization, AppSec, APIs, secrets, cloud, detection and backups, with exact config values |
 | "Secure-by-design review of this feature" | STRIDE / data-flow threat modeling with trust boundaries and abuse-case tests |
+| "Design a layered/adaptive defense architecture" | **VYUHA** (Mahabharata-inspired) defense-in-depth + zero-trust blueprint: Chakravyuha rings, distributed sensing + correlation, zone segmentation, crown-jewel protection, risk-adaptive perimeter, coordinated IR, and bounded deception — mapped onto the skill's controls, with a machine-readable architecture spec |
 | "How do we run this as a program?" | Vulnerability-management lifecycle: triage, severity SLAs, risk acceptance, KPIs, portfolio scale |
 | "Wire security into our CI/CD" | DevSecOps: pre-commit, security gates, SAST/DAST/SCA/IaC, policy-as-code; `code_scan.py --sarif` into GitHub code scanning and `--fail-on HIGH` as a PR gate (changed-files-scoped) |
 | "Map this to PCI DSS / SOC 2 / ISO 27001 / GDPR / HIPAA" | Compliance mapping of findings to audit controls |
@@ -90,6 +91,7 @@ skills/website-security-shield/
 │   ├── infrastructure-and-cloud.md   # DNS, CDN, cloud IAM, containers, K8s, CI/CD, DDoS
 │   ├── ai-llm-security.md            # prompt injection, RAG, agents, tool permissions
 │   ├── incident-response.md          # "my site was hacked" playbook
+│   ├── vyuha-adaptive-defense.md     # VYUHA layered/adaptive defense architecture (design)
 │   ├── pentest-methodology.md        # [pentest] master: phases, gate, WSTG/PTES, reporting
 │   ├── recon-and-discovery.md        # [pentest] OSINT + authorized active enumeration
 │   ├── exploitation-methodology.md   # [pentest] per bug class: discover→PoC→impact→fix→detect
@@ -101,7 +103,8 @@ skills/website-security-shield/
 │   ├── engagement-scope.template.md  # [pentest] signed scope that gates active testing
 │   ├── engagement-activity-log.template.md # [pentest] timestamped action log + cleanup
 │   ├── scope.schema.json             # [pentest] machine-readable scope + rules-of-engagement
-│   └── finding.schema.json           # machine-readable findings (validation, status, CVSS)
+│   ├── finding.schema.json           # machine-readable findings (validation, status, CVSS)
+│   └── vyuha-architecture.json       # machine-readable VYUHA architecture spec
 └── scripts/
     ├── site_check.py                 # non-intrusive external health check
     ├── code_scan.py                  # secret and risky-pattern scanner
