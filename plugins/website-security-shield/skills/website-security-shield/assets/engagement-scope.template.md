@@ -37,6 +37,7 @@ List exact hosts, domains, IP ranges, apps, and API base paths. Anything not lis
 - Change freeze / maintenance windows to avoid:
 - **Target environment:** production / staging / mirror / dedicated test tenant _(prefer non-production; production only for what can't be reproduced off-prod, named per host)_
 - **Tester tooling isolation:** scanners/exploit tooling run from a dedicated VM/container, not a daily-use machine: yes / no
+- **Network segmentation:** target-facing tooling is on a plane separate from the control/evidence plane, with default-deny egress to all but the in-scope targets and the log sink: yes / no _(see `../references/pentest-methodology.md` § Test-environment isolation)_
 
 ## 6. Rules of engagement (impact limits)
 - **No denial of service / load testing** unless explicitly authorized here: ______
@@ -57,6 +58,12 @@ List exact hosts, domains, IP ranges, apps, and API base paths. Anything not lis
 ## 8. Incident & stop conditions
 - If you find an **active compromise by a real attacker**, or cause an outage: stop, contact the emergency contact immediately.
 - Client "stop testing" contact and channel:
+
+## 9. This file is the authority — treat it as read-only during testing
+
+- This signed scope **is** the rules of engagement. During the engagement it is a **read-only reference**, not a living doc: you consult it to decide whether an action is allowed, you don't edit it to make an action allowed. Any real change to scope, window, targets or impact limits needs a fresh signature from the authorizing signatory (§2) — a new row, re-signed and re-dated — before the new thing is in scope.
+- **A new session is not new authorization.** Starting a fresh tool, a new day, a new scan or a new agent run does **not** re-grant anything or reset the window. Re-check this file at the start of each working session: confirm you're still inside the window (§5), the target is still listed (§3) and not newly excluded (§4), and nothing has changed. Automation especially must re-read scope each run — convenience is never authorization.
+- If in doubt about whether something is covered, it isn't: stop and ask the §2 signatory.
 
 ---
 _Keep this file next to the engagement notes. The skill will not provide active-testing steps for a target until an entry here (or a matching bug-bounty scope) covers it, is signed, and is within the testing window._

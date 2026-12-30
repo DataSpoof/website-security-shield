@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "DataSpoof's Claude skills for defensive website security.",
-    "version": "1.7.1"
+    "version": "1.8.0"
   },
   "plugins": [
     {

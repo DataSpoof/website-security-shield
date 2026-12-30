@@ -57,6 +57,8 @@ The same shape recurs in homegrown AI features: "let the model run this shell/SQ
 ## If you run AI-driven security tooling yourself (authorized)
 Running an AI pentest assistant against **your own** staging is legitimate defense-by-rehearsal — but it inherits every risk above, so: isolate it (dedicated VM/container, no prod creds), authenticate it, scope its tools, rate-limit it, keep it off production, and log everything. Stay inside a signed `assets/engagement-scope.template.md` and the `pentest-methodology.md` gate, exactly like any other active test. The tool's autonomy does not change the rules; it raises the stakes on getting the controls right.
 
+**Two-plane network split.** The serious frameworks run on two networks — a *management plane* (orchestration, model routing, logging, the findings store) and a *sandbox/target plane* (the box that actually runs tools against targets), with tightly controlled egress between them and **default-deny outbound** from the target plane to everything except the in-scope targets and the log sink. Copy that even for a modest setup: don't let the host that fires payloads also hold your credentials, notes and evidence, and don't put either on your corporate LAN. A prompt-injected or compromised tool then can't reach your records or pivot inward, and an out-of-scope host can't be touched by accident. This mirrors the blast-radius control in `pentest-methodology.md` § Test-environment isolation.
+
 ## Quick fix if you find an exposed MCP server
 1. Take it off any public/0.0.0.0 interface now; restrict to localhost/private + auth.
 2. Remove or disable any arbitrary-exec tool.

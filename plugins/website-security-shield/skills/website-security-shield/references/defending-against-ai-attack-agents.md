@@ -55,6 +55,22 @@ Most of these you can already emit from the controls in `hardening-checklist.md`
 
 Correlate, don't rely on one signal: *headless UA + breadth + reasoning-rhythm + sensitive-flow focus* together is a far stronger agent indicator than any one alone.
 
+## Kill-chain-phase detection map (autonomous red-team agents)
+
+Autonomous red-team frameworks (Decepticon-class) organize their sub-agents by **kill-chain phase** and drive the same well-known tools a human operator would — just faster, in sequence, and without pause. That predictability is a gift to the defender: each phase leaves characteristic telemetry *regardless of which framework drives it*. Instrument for the phase, not the tool. Map each row to a detection you actually emit and alert on.
+
+| Phase | What the agent does (tools it wraps) | Detection signal | Defense / reference |
+|---|---|---|---|
+| **Recon & enumeration** | Subdomain/port/endpoint sweeps; directory & parameter brute; vuln templating (ffuf, dirsearch, nuclei, nmap); JS-bundle, source-map and API-doc harvesting | Path/subdomain/parameter breadth from one source or session in a short window; nuclei/ffuf request fingerprints; crawling of `/.well-known`, source maps, old endpoints | §Detection "velocity + breadth"; `recon-and-discovery.md` |
+| **Initial access / exploitation** | Injection, file upload, SSRF, known-CVE exploitation (sqlmap, metasploit modules) **selected adaptively per response** | Payload-variety spikes; AI-driven tool-selection (technique switches on each answer); an exploit fired at the exact version banner just read | Behavioral WAF + parameterized queries, output encoding, server-side authz; `exploitation-methodology.md` |
+| **Credential / auth attack** | Credential stuffing, spraying, reset-flow abuse, MFA hammering, JWT/token tampering (hydra, evil-winrm, custom) | Auth pressure on login/reset/OTP; **distributed low-per-IP spray that aggregates to a flood** against the auth surface | Per-account+IP rate/lockout; strong MFA; `auth-session-testing.md` |
+| **Post-exploitation & C2** | Implant check-in on a cadence to a controller (Sliver, Mythic, Cobalt-Strike-style beacons) | Outbound beaconing at regular (jittered) intervals to new/rare destinations; long-lived egress from app servers (ATT&CK T1071/T1571) — your strongest "already compromised" signal | Egress default-deny + C2/beacon alerting; IMDSv2; `infrastructure-and-cloud.md` |
+| **AD / identity mapping** (only if AD is in your estate) | Attack-path graphing — LDAP/SharpHound collection, Kerberos enumeration (BloodHound CE) | SharpHound/LDAP enumeration bursts; mass directory reads; anomalous service-ticket (Kerberoast) requests | Tier-0 hardening, cut known attack paths, LDAP-query monitoring; escalate to the AD/identity team |
+| **Persistence** | Backdoor admin accounts, web shells, tmux/named-pipe or scheduled-task footholds, rogue OAuth apps | New admin/account creation; unexpected scheduled tasks or long-running shells; new OAuth grants; web-shell file writes (ATT&CK T1505.003/T1136) | File-integrity + account-creation + OAuth-grant alerts; `incident-response.md` |
+| **Evidence capture / reporting** | Re-requests a successful probe to record a reproducible artifact ("proof for every finding") | Near-duplicate request pairs clustered on each hit — the proof re-request | §Detection "evidence re-requests" |
+
+Two caveats so this stays honest: (1) the phases **blur** — a multi-agent engine runs recon and exploitation in parallel, so expect rows to fire at once, not in a tidy sequence; (2) a framework can swap any tool for another, so alert on the *behavior* in the signal column, not on a specific tool's name string. Most web-only estates will never see the AD row; keep it only if you run Active Directory.
+
 ## Defenses (layered)
 
 - **Rate, cost and concurrency limits** per IP, session, token and account — on login, signup, reset, OTP, search, checkout, API and any expensive/AI endpoint. Agents rely on volume; metering hurts them most. (`hardening-checklist.md` P0 API; `infrastructure-and-cloud.md` §DDoS & bots.)
@@ -82,5 +98,6 @@ The same autonomy helps defenders. Within your authorized-testing scope (`pentes
 - [ ] Aggregate (per-target, per-behavior) detection, not source-IP-only — defeats distributed breach engines
 - [ ] Alert on tool-fan-out and evidence re-request clusters (multi-agent breach-engine signatures)
 - [ ] Correlate convergent swarms (blackboard/stigmergy, CAIRN-style) by target + result-reuse, not source IP
+- [ ] A detection mapped to every kill-chain phase you're exposed to (recon → exploit → auth → C2 → persistence), per the phase map above
 - [ ] Defense is technical, not a hope that the attacker's model refuses — assume it won't
 - [ ] Incident plan tested for a fast, broad, automated intrusion

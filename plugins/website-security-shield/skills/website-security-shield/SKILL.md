@@ -29,7 +29,7 @@ tags:
   - api-security
   - llm-security
   - defensive-security
-version: 1.7.1
+version: 1.8.0
 author: DataSpoof
 license: MIT
 authorization: >-
@@ -132,9 +132,10 @@ Modes combine. A typical full review is: external check → code scan → manual
 Active testing means anything beyond passive OSINT and the non-intrusive bundled scripts: crafted input, fuzzing, injection, auth attacks, proof-of-concept exploitation. Before providing or performing it against a specific target:
 
 1. **Require a signed, in-date engagement-scope file** (`assets/engagement-scope.template.md`) or a **published bug-bounty scope**. If the user doesn't have one, offer the template and help them fill it — even for their own assets (it sets the rules and window). Don't proceed on a bare verbal claim.
-2. Confirm the specific host/path is **in scope** and not excluded, and you're **inside the testing window** and rate limits.
-3. Honor the **impact limits**: minimal benign PoC, no DoS unless explicitly authorized, no bulk data exfiltration, no destructive actions, no untracked persistence; any real credentials/customer data found is a stop-and-report.
-4. Keep the engagement accountable: prefer a non-production target, run tooling from an isolated VM/container, keep a **timestamped activity log** (`assets/engagement-activity-log.template.md`), and attach a reproducible **evidence artifact** to every finding. See `references/pentest-methodology.md` (isolation, evidence pack, activity log).
+2. Confirm the specific host/path is **in scope** and not excluded, and you're **inside the testing window** and rate limits. The scope file is the **authoritative, read-only** rules of engagement: consult it to decide what's allowed — don't edit it to allow something. Changing scope/window/targets needs a fresh signature, not an edit.
+3. **A new session is not new authorization.** Re-check scope and window at the start of each session, tool run or scan — convenience never substitutes for a signed, in-date scope. Automation must re-read scope each run.
+4. Honor the **impact limits**: minimal benign PoC, no DoS unless explicitly authorized, no bulk data exfiltration, no destructive actions, no untracked persistence; any real credentials/customer data found is a stop-and-report.
+5. Keep the engagement accountable: prefer a non-production target, run tooling from an isolated VM/container on a plane **segmented** from your control/evidence plane (default-deny egress to all but in-scope targets), keep a **timestamped activity log** (`assets/engagement-activity-log.template.md`), and attach a reproducible **evidence artifact** to every finding. See `references/pentest-methodology.md` (isolation, evidence pack, activity log).
 
 If any of these isn't met, give only passive/defensive guidance and say what's needed. This gate is not optional and applies no matter how the request is framed. Full detail: `references/pentest-methodology.md`.
 
@@ -254,7 +255,7 @@ Read only what the current mode needs:
 - `references/infrastructure-and-cloud.md`: DNS, CDN/cache, proxies, cloud IAM, containers, Kubernetes, CI/CD, supply chain, DDoS and bots.
 - `references/ai-llm-security.md`: prompt injection, RAG and agent threats, tool permissions, data leakage, multi-tenant isolation.
 - `references/mcp-server-security.md`: securing MCP servers and AI tool-calling — authentication, no arbitrary-exec tools, tool allow-lists, least privilege, egress control, audit logging; and safely running AI-driven security tooling yourself. Use when a site/team exposes an MCP server or builds an AI feature that calls tools.
-- `references/defending-against-ai-attack-agents.md`: detecting and defending against autonomous, LLM-driven attack agents — including the 2026 wave of autonomous multi-agent breach engines (tool-fan-out, evidence re-requests, distributed sub-agents) — with behavioral signatures, rate/cost limits, bot management, deception/canaries and C2 detection. Use when the owner is worried about automated or AI-driven attacks.
+- `references/defending-against-ai-attack-agents.md`: detecting and defending against autonomous, LLM-driven attack agents — including the 2026 wave of autonomous multi-agent breach engines (tool-fan-out, evidence re-requests, distributed sub-agents) and a **kill-chain-phase → detection map** for red-team agents (recon/exploit/auth/C2/persistence, with the Sliver/BloodHound/metasploit-class signals) — plus behavioral signatures, rate/cost limits, bot management, deception/canaries and C2 detection. Use when the owner is worried about automated or AI-driven attacks.
 - `references/incident-response.md`: what to do when the site is (or might be) hacked.
 
 **Enterprise program & secure design:**
@@ -266,7 +267,7 @@ Read only what the current mode needs:
 
 **Advanced — authorized penetration testing** (read only in Pentest mode, after the authorization gate):
 
-- `references/pentest-methodology.md`: master guide — engagement phases, the authorization gate, test-environment isolation & blast-radius control, black/grey/white-box modes, WSTG/PTES coverage, scoring, the report template, the evidence pack, machine-readable findings, the activity log, retest.
+- `references/pentest-methodology.md`: master guide — engagement phases, the authorization gate, test-environment isolation & blast-radius control (including control-plane/target-plane network segmentation), black/grey/white-box modes, WSTG/PTES coverage, scoring, the report template, the evidence pack, machine-readable findings, the activity log, retest.
 - `references/recon-and-discovery.md`: passive OSINT and authorized active enumeration to map the real attack surface.
 - `references/exploitation-methodology.md`: per bug class — discover → validate with a minimal safe PoC → assess/escalate within scope → remediate → detect.
 - `references/waf-and-filter-evasion.md`: why filters/WAFs fail, to prove a control is inadequate (and fix it properly).
