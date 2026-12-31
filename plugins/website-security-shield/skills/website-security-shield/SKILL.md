@@ -29,7 +29,7 @@ tags:
   - api-security
   - llm-security
   - defensive-security
-version: 1.10.0
+version: 1.11.0
 author: DataSpoof
 license: MIT
 authorization: >-
@@ -121,6 +121,7 @@ What the site handles decides what matters. A static brochure site mostly needs 
 | "How would someone attack this?" or threat modelling | **Attack-surface map** | `references/attack-surface-catalog.md` |
 | Secure-by-design review of a new feature/system (STRIDE, data-flow, trust boundaries) | **Threat model** | `references/threat-modeling.md` |
 | "Design a layered/adaptive defense architecture", defense-in-depth, zero-trust/segmentation blueprint, or the VYUHA (Mahabharata-inspired) model | **Defense architecture** | `references/vyuha-adaptive-defense.md` |
+| "Could this happen to me?", "has this happened before?", learn from real-world breaches, or map a famous incident to the control that would stop it | **Incident learning** | `references/notable-incidents.md` |
 | Enterprise program: triage, SLAs, risk acceptance, metrics, portfolio, re-test cadence | **Vuln management** | `references/vulnerability-management.md` |
 | CI/CD, "automate this", shift-left, security gates in the pipeline | **DevSecOps** | `references/devsecops-integration.md` |
 | Compliance / audit (PCI DSS, SOC 2, ISO 27001, GDPR, HIPAA) | **Compliance mapping** | `mappings/compliance.md` |
@@ -258,6 +259,7 @@ Read only what the current mode needs:
 - `references/mcp-server-security.md`: securing MCP servers and AI tool-calling — authentication, no arbitrary-exec tools, tool allow-lists, least privilege, egress control, audit logging; and safely running AI-driven security tooling yourself. Use when a site/team exposes an MCP server or builds an AI feature that calls tools.
 - `references/defending-against-ai-attack-agents.md`: detecting and defending against autonomous, LLM-driven attack agents — including the 2026 wave of autonomous multi-agent breach engines (tool-fan-out, evidence re-requests, distributed sub-agents) and a **kill-chain-phase → detection map** for red-team agents (recon/exploit/auth/C2/persistence, with the Sliver/BloodHound/metasploit-class signals) — plus behavioral signatures, rate/cost limits, bot management, deception/canaries and C2 detection. Use when the owner is worried about automated or AI-driven attacks.
 - `references/incident-response.md`: what to do when the site is (or might be) hacked.
+- `references/notable-incidents.md`: two decades of famous breaches (TJX, Heartland, Yahoo, Target, Equifax, SolarWinds, Log4Shell, Colonial Pipeline, MOVEit, Change Healthcare, Snowflake, etc.) mapped to root-cause class → OWASP/ATT&CK/CWE → the fix → the skill reference that covers it, plus the recurring root causes and the adjacent (ICS/SWIFT/IoT/OS-worm) attacks flagged as out-of-scope. Use to answer "could this happen to me?", justify a control, or sanity-check a hardening plan against how sites actually get breached.
 
 **Enterprise program & secure design:**
 

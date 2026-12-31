@@ -1,6 +1,6 @@
 {
   "name": "website-security-shield",
-  "version": "1.10.0",
+  "version": "1.11.0",
   "domain": "cybersecurity",
   "subdomain": "web-application-security",
   "author": "DataSpoof",
@@ -197,6 +197,10 @@
         "title": "The Model Context Protocol (MCP) lets an AI agent call external tools. It's now everywhere \u2014 IDE assistants, chat apps, internal copilots \u2014 and it has become its own attack surface. This guide is **defensive**: how to run an MCP server (or any \"AI can call this tool\" bridge) without handing an attacker, or a confused agent, the keys. Use it when a site or team exposes an MCP server, builds an AI feature that calls tools, or runs AI-driven security tooling internally."
       },
       {
+        "file": "references/notable-incidents.md",
+        "title": "This reference turns two decades of famous breaches into defensive lessons: each incident is mapped to its root-cause weakness class, the framework technique it exercised (OWASP / MITRE ATT&CK / CWE), the fix that would have prevented or contained it, and the skill reference where that defense lives. Use it to answer \"could this happen to my site?\", to justify a control to a stakeholder, or to sanity-check that a hardening plan covers the ways real sites actually get breached."
+      },
+      {
         "file": "references/owner-quick-wins.md",
         "title": "For website owners who aren't developers: small businesses, bloggers, online shops, and sites on WordPress, Shopify, Wix, Squarespace, Webflow, Joomla or Drupal. Most real-world hacks of small sites come from a handful of causes: **stolen or weak passwords, outdated software and plugins, and no backups.** Fixing those stops most attacks."
       },
@@ -255,5 +259,5 @@
       "assets/vyuha-architecture.json"
     ]
   },
-  "generated_at": "2026-12-30T13:18:01Z"
+  "generated_at": "2026-12-31T05:33:33Z"
 }
