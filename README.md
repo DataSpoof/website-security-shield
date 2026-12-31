@@ -1,6 +1,6 @@
 # Website Security Shield: a Claude skill
 
-![license](https://img.shields.io/badge/license-MIT-blue) ![version](https://img.shields.io/badge/version-1.10.0-green) ![frameworks](https://img.shields.io/badge/mapped%20to-OWASP%20%7C%20ATT%26CK%20%7C%20ATLAS%20%7C%20D3FEND%20%7C%20NIST%20CSF%20%7C%20AI%20RMF%20%7C%20CWE-orange) ![validate](https://github.com/DataSpoof/website-security-shield/actions/workflows/validate.yml/badge.svg)
+![license](https://img.shields.io/badge/license-MIT-blue) ![version](https://img.shields.io/badge/version-1.11.0-green) ![frameworks](https://img.shields.io/badge/mapped%20to-OWASP%20%7C%20ATT%26CK%20%7C%20ATLAS%20%7C%20D3FEND%20%7C%20NIST%20CSF%20%7C%20AI%20RMF%20%7C%20CWE-orange) ![validate](https://github.com/DataSpoof/website-security-shield/actions/workflows/validate.yml/badge.svg)
 
 **Protect any website from getting hacked — and run authorized penetration tests.** This skill turns Claude into a website-security assistant for two audiences: owners who want to defend their site in plain language, and authorized pentesters / bug-bounty hunters who want advanced offensive methodology with the fix and detection for every technique.
 
@@ -45,6 +45,7 @@ It's built on OWASP Top 10:2025, the OWASP API Security Top 10, the OWASP Web Se
 | "Give me a full security plan" | P0/P1 hardening checklist covering identity, authorization, AppSec, APIs, secrets, cloud, detection and backups, with exact config values |
 | "Secure-by-design review of this feature" | STRIDE / data-flow threat modeling with trust boundaries and abuse-case tests |
 | "Design a layered/adaptive defense architecture" | **VYUHA** (Mahabharata-inspired) defense-in-depth + zero-trust blueprint: Chakravyuha rings, distributed sensing + correlation, zone segmentation, crown-jewel protection, risk-adaptive perimeter, coordinated IR, and bounded deception — mapped onto the skill's controls, with a machine-readable architecture spec |
+| "Could this happen to me?" / "has this happened before?" | **Learn from real breaches** — two decades of famous attacks (TJX, Yahoo, Equifax, SolarWinds, Log4Shell, Colonial Pipeline, MOVEit, Change Healthcare, Snowflake, …) mapped to root-cause class → OWASP/ATT&CK/CWE → the fix → the skill reference that covers it, with the recurring root causes and adjacent (ICS/SWIFT/IoT) attacks flagged out-of-scope |
 | "How do we run this as a program?" | Vulnerability-management lifecycle: triage, severity SLAs, risk acceptance, KPIs, portfolio scale |
 | "Wire security into our CI/CD" | DevSecOps: pre-commit, security gates, SAST/DAST/SCA/IaC, policy-as-code; `code_scan.py --sarif` into GitHub code scanning and `--fail-on HIGH` as a PR gate (changed-files-scoped) |
 | "Map this to PCI DSS / SOC 2 / ISO 27001 / GDPR / HIPAA" | Compliance mapping of findings to audit controls |
@@ -58,7 +59,7 @@ The skill is plain Markdown plus a few standard-library Python scripts — no ru
 
 1. **`SKILL.md` is the entry point** — always loaded. It holds the trigger description, the mode-router table, the 5-step workflow, the authorization gate, and the report format.
 2. **It picks a mode** from your situation (incident, owner quick-wins, code audit, infrastructure, AI/LLM, MCP, agent-defense, defense architecture, threat model, vuln-management, DevSecOps, compliance, or — gated — pentest).
-3. **It opens only the matching `references/*.md`** deep-dive(s), keeping the context lean despite 20 reference modules.
+3. **It opens only the matching `references/*.md`** deep-dive(s), keeping the context lean despite 21 reference modules.
 4. **For active/offensive work it checks the authorization gate first** (see below). No signed scope → defensive guidance only.
 5. **It may run a bundled script** (external health check or code scan) and then "thinks like an attacker" across the layer map.
 6. **It ranks findings** (Critical → Low), shows any attack chains, and produces the report with a concrete fix and a verification step for each item.
@@ -171,7 +172,7 @@ skills/website-security-shield/
 ├── SKILL.md                          # workflow, modes, authorization gate, report format
 ├── index.json                        # machine-readable catalog (generated; CI-checked)
 ├── AGENTS.md                         # portable entry point for non-Claude agents
-├── references/                       # 20 lazy-loaded deep-dives
+├── references/                       # 21 lazy-loaded deep-dives
 │   ├── attack-surface-catalog.md     # 70+ attack categories as threat → defense → verify
 │   ├── hardening-checklist.md        # P0/P1 checklist with exact header/cookie/TLS values
 │   ├── code-audit-guide.md           # insecure vs secure code patterns, framework settings
@@ -181,6 +182,7 @@ skills/website-security-shield/
 │   ├── mcp-server-security.md        # securing MCP servers & AI tool-calling
 │   ├── defending-against-ai-attack-agents.md # autonomous AI attackers + kill-chain detection map
 │   ├── incident-response.md          # "my site was hacked" playbook
+│   ├── notable-incidents.md          # real breaches → root cause → ATT&CK → fix → reference
 │   ├── threat-modeling.md            # STRIDE / data-flow secure-by-design review
 │   ├── vulnerability-management.md   # lifecycle, SLAs, risk acceptance, KPIs
 │   ├── devsecops-integration.md      # shift-left, CI gates, SAST/DAST/SCA/IaC
